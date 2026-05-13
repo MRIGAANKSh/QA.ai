@@ -1,8 +1,12 @@
+import { UserButton } from '@clerk/nextjs';
 import React from 'react';
 
 export default function Home() {
   return (
     <main style={styles.container}>
+      <div>
+        <UserButton/>
+      </div>
       <div style={styles.hero}>
         <div style={styles.badge}>Next.js Boilerplate CLI 🚀</div>
         <h1 style={styles.title}>
