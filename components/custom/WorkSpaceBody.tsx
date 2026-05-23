@@ -1,7 +1,11 @@
-"use client"
+"use client";
 
-import { UserDetailContext } from '@/context/UserDetailsContext'
-import React, { useContext } from 'react'
+import { UserDetailContext } from '@/context/UserDetailsContext';
+import React, { useContext } from 'react';
+import Image from 'next/image';
+import { Button } from '../ui/button';
+import { Card, CardContent } from '../ui/card';
+import EmptyWorkspace from './EmptyWorkspace';
 
 function WorkSpaceBody() {
 
@@ -9,7 +13,7 @@ function WorkSpaceBody() {
 
     return (
         <div>
-            <div className='flex justify-between item-center'>
+            <div className='flex justify-between items-center'>
                 <h2 className='font-medium text-4xl'>
                     WorkSpace
                 </h2>
@@ -19,8 +23,32 @@ function WorkSpaceBody() {
                 </h2>
             </div>
 
+            <Card className='mt-5 flex justify-between items-center p-4 border rounded-lg'>
+
+                <div className='flex items-center gap-5 '>
+                      <Image
+                    src='/github-sign.png'
+                    alt='github'
+                    width={40}
+                    height={40}
+                />
+                <h2 className='text-lg '>Connect Github & Add Repo</h2>
+                </div>
+              
+                <div>
+                    <Button>Install</Button>
+                </div>
+            </Card>
+
+            <Card className='mt-10'>
+                <CardContent>
+<EmptyWorkspace/>
+
+                </CardContent>
+                
+            </Card>
         </div>
-    )
+    );
 }
 
-export default WorkSpaceBody
+export default WorkSpaceBody;
