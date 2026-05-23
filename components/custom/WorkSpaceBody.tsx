@@ -6,10 +6,17 @@ import Image from 'next/image';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
 import EmptyWorkspace from './EmptyWorkspace';
+import axios from 'axios';
+import { useRouter } from 'next/navigation';
 
 function WorkSpaceBody() {
+const { userDetail } = useContext(UserDetailContext);
+    const router=useRouter();
+    const OnAddRepo=async ()=>{
+        router.push('/api/github')
+    }
 
-    const { userDetail } = useContext(UserDetailContext);
+    
 
     return (
         <div>
@@ -36,7 +43,8 @@ function WorkSpaceBody() {
                 </div>
               
                 <div>
-                    <Button>Install</Button>
+                    
+                    <Button onClick={OnAddRepo}>+ Add</Button>
                 </div>
             </Card>
 
