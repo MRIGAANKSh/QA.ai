@@ -16,8 +16,6 @@ const { userDetail } = useContext(UserDetailContext);
         router.push('/api/github')
     }
 
-    
-
     return (
         <div>
             <div className='flex justify-between items-center'>
