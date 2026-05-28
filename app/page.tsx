@@ -1,208 +1,201 @@
-import { UserButton } from '@clerk/nextjs';
-import React from 'react';
+import { UserButton } from "@clerk/nextjs";
+import React from "react";
 
 export default function Home() {
   return (
     <main style={styles.container}>
-      <div>
-        <UserButton/>
-      </div>
-      <div style={styles.hero}>
-        <div style={styles.badge}>Next.js Boilerplate CLI 🚀</div>
+      {/* Gradient Blurs */}
+      <div style={styles.blurTop}></div>
+      <div style={styles.blurBottom}></div>
+
+      {/* Navbar */}
+      <nav style={styles.navbar}>
+        <div style={styles.logo}>
+          QA<span style={styles.logoGreen}>.AI</span>
+        </div>
+
+        <UserButton />
+      </nav>
+
+      {/* Hero */}
+      <section style={styles.hero}>
+        <div style={styles.badge}>✨ AI Powered Testing Platform</div>
+
         <h1 style={styles.title}>
-          Your Premium SaaS Stack <span style={styles.gradient}>Is Ready</span>
+          Intelligent Testing.
+          <br />
+          <span style={styles.gradientText}>Better Software.</span>
         </h1>
+
         <p style={styles.subtitle}>
-          Congratulations! Your customized Next.js boilerplate has been successfully scaffolded with all your selected databases, components, and authentication configurations.
+          QA.AI helps teams automate testing, detect issues early,
+          and ship high-quality software with confidence.
         </p>
 
-        <div style={styles.ctaGroup}>
-          <a href="https://nextjs.org/docs" target="_blank" rel="noopener noreferrer" style={styles.primaryCta}>
-            Read Next.js Docs
+        <div style={styles.buttonGroup}>
+          <a href="#" style={styles.primaryButton}>
+            Get Started →
           </a>
-          <a href="#features" style={styles.secondaryCta}>
-            Explore Stack Files
+
+          <a href="#" style={styles.secondaryButton}>
+            See How It Works
           </a>
-        </div>
-      </div>
-
-      <section id="features" style={styles.grid}>
-        <div style={styles.card}>
-          <div style={styles.icon}>⚡</div>
-          <h3 style={styles.cardTitle}>App Router Ready</h3>
-          <p style={styles.cardText}>Built using modern Next.js 15 App Router with full Server Components and safe SEO presets.</p>
-        </div>
-
-        <div style={styles.card}>
-          <div style={styles.icon}>🔒</div>
-          <h3 style={styles.cardTitle}>Modular Auth</h3>
-          <p style={styles.cardText}>Pre-configured middleware rules and pages for secure, lightning-fast session validation.</p>
-        </div>
-
-        <div style={styles.card}>
-          <div style={styles.icon}>🗄️</div>
-          <h3 style={styles.cardTitle}>Database Integration</h3>
-          <p style={styles.cardText}>Configured connections, client instances, schemas, and live migration configurations.</p>
         </div>
       </section>
 
-      <footer style={styles.footer}>
-        Created with <span style={{ color: '#ec4899' }}>♥</span> by{' '}
-        <a
-          href="https://www.youtube.com/@tubeguruji"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ color: '#71717a', textDecoration: 'underline', transition: 'color 0.2s' }}
-        >
-          Tubeguruji
-        </a>
-      </footer>
+      {/* Bottom Waves */}
+      <div style={styles.wave}></div>
     </main>
   );
 }
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#09090b',
-    color: '#fafafa',
-    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif",
-    padding: '2rem',
-    boxSizing: 'border-box',
+    minHeight: "100vh",
+    position: "relative",
+    overflow: "hidden",
+    background:
+      "linear-gradient(to bottom right, #ffffff 0%, #f0fdf4 45%, #dcfce7 100%)",
+    fontFamily:
+      "'Inter', 'SF Pro Display', system-ui, sans-serif",
+    padding: "2rem",
   },
+
+  navbar: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    position: "relative",
+    zIndex: 10,
+  },
+
+  logo: {
+    fontSize: "1.8rem",
+    fontWeight: 700,
+    letterSpacing: "-0.04em",
+    color: "#111827",
+  },
+
+  logoGreen: {
+    color: "#22c55e",
+  },
+
   hero: {
-    textAlign: 'center',
-    maxWidth: '800px',
-    marginBottom: '4rem',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
+    minHeight: "85vh",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    textAlign: "center",
+    maxWidth: "980px",
+    margin: "0 auto",
+    position: "relative",
+    zIndex: 5,
   },
+
   badge: {
-    display: 'inline-block',
-    padding: '0.5rem 1rem',
-    borderRadius: '9999px',
-    backgroundColor: '#27272a',
-    fontSize: '0.875rem',
+    padding: "0.65rem 1.2rem",
+    borderRadius: "999px",
+    background: "rgba(34,197,94,0.08)",
+    border: "1px solid rgba(34,197,94,0.15)",
+    color: "#16a34a",
+    fontSize: "0.9rem",
     fontWeight: 500,
-    color: '#38bdf8',
-    marginBottom: '1.5rem',
-    border: '1px solid #3f3f46',
+    letterSpacing: "-0.01em",
+    marginBottom: "2rem",
+    backdropFilter: "blur(12px)",
   },
+
   title: {
-    fontSize: '3rem',
-    fontWeight: 800,
-    letterSpacing: '-0.025em',
-    lineHeight: 1.2,
-    margin: '0 0 1rem 0',
-  },
-  gradient: {
-    background: 'linear-gradient(to right, #38bdf8, #818cf8, #c084fc)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-  },
-  subtitle: {
-    fontSize: '1.125rem',
-    color: '#a1a1aa',
-    lineHeight: 1.6,
-    margin: '0 0 2rem 0',
-    maxWidth: '600px',
-  },
-  ctaGroup: {
-    display: 'flex',
-    gap: '1rem',
-  },
-  primaryCta: {
-    padding: '0.75rem 1.5rem',
-    borderRadius: '8px',
-    backgroundColor: '#38bdf8',
-    color: '#09090b',
-    fontWeight: 600,
-    textDecoration: 'none',
-    transition: 'opacity 0.2s',
-  },
-  secondaryCta: {
-    padding: '0.75rem 1.5rem',
-    borderRadius: '8px',
-    backgroundColor: 'transparent',
-    color: '#fafafa',
-    fontWeight: 600,
-    textDecoration: 'none',
-    border: '1px solid #3f3f46',
-    transition: 'background-color 0.2s',
-  },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-    gap: '2rem',
-    width: '100%',
-    maxWidth: '1000px',
-    marginBottom: '4rem',
-  },
-  card: {
-    backgroundColor: '#18181b',
-    border: '1px solid #27272a',
-    borderRadius: '12px',
-    padding: '1.5rem',
-    transition: 'transform 0.2s, border-color 0.2s',
-  },
-  icon: {
-    fontSize: '2rem',
-    marginBottom: '1rem',
-  },
-  cardTitle: {
-    fontSize: '1.25rem',
-    fontWeight: 600,
-    margin: '0 0 0.5rem 0',
-  },
-  cardText: {
-    fontSize: '0.875rem',
-    color: '#a1a1aa',
-    lineHeight: 1.5,
+    fontSize: "5.8rem",
+    lineHeight: 1,
+    letterSpacing: "-0.08em",
+    fontWeight: 300,
+    color: "#0f172a",
     margin: 0,
   },
-  footer: {
-    fontSize: '0.875rem',
-    color: '#71717a',
-    marginTop: 'auto',
+
+  gradientText: {
+    background: "linear-gradient(to right, #16a34a, #4ade80)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+  },
+
+  subtitle: {
+    marginTop: "2rem",
+    fontSize: "1.2rem",
+    maxWidth: "760px",
+    lineHeight: 1.9,
+    color: "#64748b",
+    fontWeight: 300,
+    letterSpacing: "-0.02em",
+  },
+
+  buttonGroup: {
+    display: "flex",
+    gap: "1rem",
+    marginTop: "3rem",
+    flexWrap: "wrap",
+    justifyContent: "center",
+  },
+
+  primaryButton: {
+    padding: "1rem 2.2rem",
+    borderRadius: "16px",
+    background: "linear-gradient(to right, #16a34a, #22c55e)",
+    color: "#ffffff",
+    textDecoration: "none",
+    fontWeight: 500,
+    fontSize: "1rem",
+    boxShadow: "0 15px 40px rgba(34,197,94,0.25)",
+    transition: "0.3s ease",
+  },
+
+  secondaryButton: {
+    padding: "1rem 2.2rem",
+    borderRadius: "16px",
+    background: "rgba(255,255,255,0.7)",
+    border: "1px solid #d1fae5",
+    color: "#166534",
+    textDecoration: "none",
+    fontWeight: 500,
+    fontSize: "1rem",
+    backdropFilter: "blur(10px)",
+  },
+
+  blurTop: {
+    position: "absolute",
+    top: "-150px",
+    left: "-120px",
+    width: "420px",
+    height: "420px",
+    background: "#4ade80",
+    opacity: 0.18,
+    filter: "blur(120px)",
+    borderRadius: "999px",
+  },
+
+  blurBottom: {
+    position: "absolute",
+    bottom: "-180px",
+    right: "-140px",
+    width: "500px",
+    height: "500px",
+    background: "#22c55e",
+    opacity: 0.18,
+    filter: "blur(140px)",
+    borderRadius: "999px",
+  },
+
+  wave: {
+    position: "absolute",
+    bottom: "-120px",
+    left: "-5%",
+    width: "110%",
+    height: "280px",
+    background:
+      "radial-gradient(circle at top, rgba(34,197,94,0.25), transparent 70%)",
+    filter: "blur(20px)",
+    borderRadius: "50%",
   },
 };
-
-// import {
-//   FAQ,
-//   Featured,
-//   FinancialFuture,
-//   FinancialFreedom,
-//   HeroSection,
-//   IntroSection,
-//   JoinSection,
-//   OffersSection,
-// } from '@/components';
-
-// export default function Home() {
-//   return (
-//     <main>
-//       <HeroSection />
-//       <Featured />
-//       <OffersSection />
-//       <FinancialFreedom />
-//       <FinancialFuture />
-//       <IntroSection />
-//       <JoinSection />
-//       <FAQ />
-//     </main>
-//   );
-// }
-// import HeroSection from '@/components/ui/HeroSection';
-
-// export default function Home() {
-//   return (
-//     <main>
-//       <HeroSection />
-//     </main>
-//   );
-// }
