@@ -1,3 +1,4 @@
+"use client"
 import { UserButton } from "@clerk/nextjs";
 import React from "react";
 
@@ -19,7 +20,7 @@ export default function Home() {
 
       {/* Hero */}
       <section style={styles.hero}>
-        <div style={styles.badge}>✨ AI Powered Testing Platform</div>
+        <div style={styles.badge}>AI Powered Testing Platform</div>
 
         <h1 style={styles.title}>
           Intelligent Testing.
@@ -33,13 +34,15 @@ export default function Home() {
         </p>
 
         <div style={styles.buttonGroup}>
-          <a href="#" style={styles.primaryButton}>
-            Get Started →
-          </a>
+          <div style={styles.buttonGroup}>
+  <a href="#" style={styles.primaryButton}>
+    Get Started Free
+  </a>
 
-          <a href="#" style={styles.secondaryButton}>
-            See How It Works
-          </a>
+  <a href="#" style={styles.secondaryButton}>
+    Watch Demo
+  </a>
+</div>
         </div>
       </section>
 
@@ -139,30 +142,35 @@ const styles: Record<string, React.CSSProperties> = {
     justifyContent: "center",
   },
 
-  primaryButton: {
-    padding: "1rem 2.2rem",
-    borderRadius: "16px",
-    background: "linear-gradient(to right, #16a34a, #22c55e)",
-    color: "#ffffff",
-    textDecoration: "none",
-    fontWeight: 500,
-    fontSize: "1rem",
-    boxShadow: "0 15px 40px rgba(34,197,94,0.25)",
-    transition: "0.3s ease",
-  },
+primaryButton: {
+  padding: "1rem 2.8rem",
+  borderRadius: "999px",
+  background:
+    "linear-gradient(135deg, #16a34a 0%, #22c55e 50%, #4ade80 100%)",
+  color: "#fff",
+  textDecoration: "none",
+  fontWeight: 700,
+  fontSize: "1rem",
+  letterSpacing: "-0.02em",
+  border: "none",
+  boxShadow:
+    "0 12px 32px rgba(34,197,94,0.28), 0 4px 12px rgba(34,197,94,0.15)",
+  transition: "all .3s ease",
+},
 
-  secondaryButton: {
-    padding: "1rem 2.2rem",
-    borderRadius: "16px",
-    background: "rgba(255,255,255,0.7)",
-    border: "1px solid #d1fae5",
-    color: "#166534",
-    textDecoration: "none",
-    fontWeight: 500,
-    fontSize: "1rem",
-    backdropFilter: "blur(10px)",
-  },
-
+secondaryButton: {
+  padding: "1rem 2.8rem",
+  borderRadius: "999px",
+  background: "rgba(255,255,255,0.85)",
+  color: "#166534",
+  textDecoration: "none",
+  fontWeight: 600,
+  fontSize: "1rem",
+  border: "1px solid rgba(34,197,94,0.15)",
+  backdropFilter: "blur(12px)",
+  boxShadow: "0 8px 24px rgba(15,23,42,0.06)",
+  transition: "all .3s ease",
+},
   blurTop: {
     position: "absolute",
     top: "-150px",
