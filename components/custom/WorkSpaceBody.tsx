@@ -1,7 +1,7 @@
 "use client";
 
 import { UserDetailContext } from '@/context/UserDetailsContext';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Button } from '../ui/button';
 import { Card, CardContent } from '../ui/card';
@@ -9,11 +9,30 @@ import EmptyWorkspace from './EmptyWorkspace';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 
+
 function WorkSpaceBody() {
+
+    // const cookieStore=await cookies();
+    // const token=cookieStore.get('gh_token')
+
+
 const { userDetail } = useContext(UserDetailContext);
     const router=useRouter();
     const OnAddRepo=async ()=>{
         router.push('/api/github')
+    }
+
+    const [token,setToken]=useState('');
+
+    useEffect(()=>{
+        GetGithubUserToken()
+    },[])
+
+    const GetGithubUserToken=async ()=>{
+        const result=await axios('/api/github/token');
+        setToken(result.data.token);
+
+
     }
 
     return (
@@ -42,7 +61,7 @@ const { userDetail } = useContext(UserDetailContext);
               
                 <div>
                     
-                    <Button onClick={OnAddRepo}>+ Add</Button>
+                   {!token?<Button onClick={OnAddRepo}>Setup</Button>:<Button>+Add Repo</Button>}
                 </div>
             </Card>
 
