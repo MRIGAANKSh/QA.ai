@@ -8,6 +8,7 @@ import { Card, CardContent } from '../ui/card';
 import EmptyWorkspace from './EmptyWorkspace';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
+import RepoDialog from './RepoDialog';
 
 
 function WorkSpaceBody() {
@@ -19,7 +20,7 @@ function WorkSpaceBody() {
 const { userDetail } = useContext(UserDetailContext);
     const router=useRouter();
     const OnAddRepo=async ()=>{
-        router.push('/api/github')
+        window.location.href = '/api/github';
     }
 
     const [token,setToken]=useState('');
@@ -30,8 +31,8 @@ const { userDetail } = useContext(UserDetailContext);
 
     const GetGithubUserToken=async ()=>{
         const result=await axios('/api/github/token');
+        console.log("Github Token Response:", result.data);
         setToken(result.data.token);
-
 
     }
 
@@ -61,7 +62,7 @@ const { userDetail } = useContext(UserDetailContext);
               
                 <div>
                     
-                   {!token?<Button onClick={OnAddRepo}>Setup</Button>:<Button>+Add Repo</Button>}
+                   {!token?<Button onClick={OnAddRepo}>Setup</Button>:<RepoDialog/>}
                 </div>
             </Card>
 

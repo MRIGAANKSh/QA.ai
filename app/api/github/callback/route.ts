@@ -30,7 +30,7 @@ export async function GET(req:NextRequest){
 
     }
 
-    const response=NextResponse.redirect(new URL('/worlspace',req.url));
+    const response=NextResponse.redirect(new URL('/workspace',req.url));
 
     //store token
 
