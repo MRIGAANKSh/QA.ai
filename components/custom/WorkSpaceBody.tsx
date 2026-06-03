@@ -8,13 +8,35 @@ import { Card, CardContent } from '../ui/card';
 import EmptyWorkspace from './EmptyWorkspace';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
-import RepoDialog from './RepoDialog';
+import RepoDialog, { Repo } from './RepoDialog';
+import UserRepoList from './UserRepoList';
 
+
+
+
+export type UserRepo = {
+    id: number;
+    repoId: number;
+    name: string; 
+    full_name: string;
+    description: string | null;
+    private: boolean;
+    htmlUrl: string;
+    clone_url: string;
+    language: string | null;
+    default_branch: string;
+    owner: string,
+    updated_at: string;
+ 
+};
 
 function WorkSpaceBody() {
 
     // const cookieStore=await cookies();
     // const token=cookieStore.get('gh_token')
+
+
+
 
 
 const { userDetail } = useContext(UserDetailContext);
@@ -24,10 +46,18 @@ const { userDetail } = useContext(UserDetailContext);
     }
 
     const [token,setToken]=useState('');
+    const [userRepoList,setUserRepoList]=useState<UserRepo[]>([])
 
     useEffect(()=>{
-        GetGithubUserToken()
+        GetGithubUserToken();
+        
     },[])
+
+    useEffect(() => {
+    if (userDetail?.id) {
+        GetUserAddedRepoList();
+    }
+}, [userDetail]);
 
     const GetGithubUserToken=async ()=>{
         const result=await axios('/api/github/token');
@@ -35,6 +65,14 @@ const { userDetail } = useContext(UserDetailContext);
         setToken(result.data.token);
 
     }
+
+    const GetUserAddedRepoList=async ()=>{
+        const result=await axios.get('/api/user-repo?userId='+userDetail?.id);
+        console.log(result.data);
+        setUserRepoList(result.data)
+    }
+
+
 
     return (
         <div>
@@ -68,7 +106,7 @@ const { userDetail } = useContext(UserDetailContext);
 
             <Card className='mt-10'>
                 <CardContent>
-<EmptyWorkspace/>
+{!userRepoList ?<EmptyWorkspace/> :<UserRepoList repoList={userRepoList}/>}
 
                 </CardContent>
                 

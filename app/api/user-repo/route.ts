@@ -1,4 +1,5 @@
 import { db, repositories } from "@/db";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
@@ -52,4 +53,18 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+
+export async function GET(req:NextRequest){
+const {searchParams}=new URL(req.url);
+const userId=searchParams.get("userId");
+
+const result=await db.select().from(repositories).where(
+  //@ts-ignore
+  eq(repositories.userId,userId??0)
+)
+
+return NextResponse.json(result);
+
 }

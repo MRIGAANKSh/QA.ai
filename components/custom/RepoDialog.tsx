@@ -17,7 +17,7 @@ import { Input } from "../ui/input";
 import { UserDetailContext } from "@/context/UserDetailsContext";
 import { useRouter } from "next/navigation";
 
-type Repo = {
+export type Repo = {
   id: number;
   name: string;
   full_name: string;
@@ -182,4 +182,4 @@ function RepoDialog() {
   );
 }
 
-export default RepoDialog;
+export default RepoDialog; 
