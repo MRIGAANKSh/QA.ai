@@ -18,6 +18,7 @@ import {
   TrendingUp,
   Sparkles,
 } from "lucide-react";
+import axios from "axios";
 
 type Props = {
   repoList: UserRepo[];
@@ -31,6 +32,14 @@ function UserRepoList({ repoList }: Props) {
         const passedTests = 0;
         const failedTests = 0;
         const passRate = 0;
+
+
+        const handleGenerateTestCases=async (repo:UserRepo)=>{
+
+          const result=await axios.post('/api/generate-test-cases')
+            
+        }
+
 
         return (
           <Accordion
@@ -126,7 +135,7 @@ function UserRepoList({ repoList }: Props) {
                       </p>
                     </div>
 
-                    <Button className="gap-2">
+                    <Button className="gap-2" onClick={()=>handleGenerateTestCases(repo)}>
                       <Sparkles className="h-4 w-4" />
                       Generate Test Cases
                     </Button>
