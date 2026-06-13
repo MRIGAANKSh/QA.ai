@@ -1,6 +1,9 @@
-import React from "react";
+"use client";
+
+import React, { useContext, useState } from "react";
 import { UserRepo } from "./WorkSpaceBody";
 import Image from "next/image";
+import axios from "axios";
 
 import {
   Accordion,
@@ -17,14 +20,43 @@ import {
   XCircle,
   TrendingUp,
   Sparkles,
+  Loader2,
 } from "lucide-react";
-import axios from "axios";
+
+import { UserDetailContext } from "@/context/UserDetailsContext";
 
 type Props = {
   repoList: UserRepo[];
 };
 
 function UserRepoList({ repoList }: Props) {
+  const { userDetail } = useContext(UserDetailContext);
+
+  const [loading, setLoadingState] = useState(false);
+
+  const handleGenerateTestCases = async (repo: UserRepo) => {
+    try {
+      setLoadingState(true);
+
+      const result = await axios.post("/api/generate-test-cases", {
+        userId: userDetail?.id,
+        repoId: repo?.repoId,
+        repo: repo.name,
+        owner: repo.owner|| repo.owner,
+        branch: repo.default_branch,
+      });
+
+      console.log(result.data);
+    } catch (error: any) {
+      console.error(
+        "Generate Test Cases Error:",
+        error.response?.data || error
+      );
+    } finally {
+      setLoadingState(false);
+    }
+  };
+
   return (
     <div className="space-y-5 mt-6">
       {repoList.map((repo, index) => {
@@ -32,14 +64,6 @@ function UserRepoList({ repoList }: Props) {
         const passedTests = 0;
         const failedTests = 0;
         const passRate = 0;
-
-
-        const handleGenerateTestCases=async (repo:UserRepo)=>{
-
-          const result=await axios.post('/api/generate-test-cases')
-            
-        }
-
 
         return (
           <Accordion
@@ -49,7 +73,6 @@ function UserRepoList({ repoList }: Props) {
             className="border rounded-2xl bg-white shadow-sm hover:shadow-lg transition-all"
           >
             <AccordionItem value={`item-${index}`} className="border-none">
-              {/* HEADER */}
               <AccordionTrigger className="px-5 py-4 hover:no-underline">
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-4">
@@ -88,7 +111,6 @@ function UserRepoList({ repoList }: Props) {
                 </div>
               </AccordionTrigger>
 
-              {/* CONTENT */}
               <AccordionContent className="px-5 pb-5">
                 <div className="pt-4 space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -126,7 +148,9 @@ function UserRepoList({ repoList }: Props) {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border rounded-xl p-4 bg-gray-50">
                     <div>
                       <h3 className="font-medium">
-                        Generate AI Test Cases
+                        {loading
+                          ? "Generating test cases..."
+                          : "Generate AI Test Cases"}
                       </h3>
 
                       <p className="text-sm text-gray-500 mt-1">
@@ -135,8 +159,16 @@ function UserRepoList({ repoList }: Props) {
                       </p>
                     </div>
 
-                    <Button className="gap-2" onClick={()=>handleGenerateTestCases(repo)}>
-                      <Sparkles className="h-4 w-4" />
+                    <Button
+                      disabled={loading}
+                      className="gap-2"
+                      onClick={() => handleGenerateTestCases(repo)}
+                    >
+                      {loading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-4 w-4" />
+                      )}
                       Generate Test Cases
                     </Button>
                   </div>
