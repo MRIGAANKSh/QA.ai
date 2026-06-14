@@ -35,27 +35,36 @@ function UserRepoList({ repoList }: Props) {
   const [loading, setLoadingState] = useState(false);
 
   const handleGenerateTestCases = async (repo: UserRepo) => {
-    try {
-      setLoadingState(true);
+  try {
+    setLoadingState(true);
 
-      const result = await axios.post("/api/generate-test-cases", {
-        userId: userDetail?.id,
-        repoId: repo?.repoId,
-        repo: repo.name,
-        owner: repo.owner|| repo.owner,
-        branch: repo.default_branch,
-      });
+    console.log("Repo Data:", repo);
 
-      console.log(result.data);
-    } catch (error: any) {
-      console.error(
-        "Generate Test Cases Error:",
-        error.response?.data || error
-      );
-    } finally {
-      setLoadingState(false);
-    }
-  };
+    const payload = {
+      userId: userDetail?.id,
+      repoId: repo?.repoId,
+      repo: repo.name,
+      owner: repo.owner,
+      branch: repo.default_branch,
+    };
+
+    console.log("Sending Payload:", payload);
+
+    const result = await axios.post(
+      "/api/generate-test-cases",
+      payload
+    );
+
+    console.log("Success:", result.data);
+  } catch (error: any) {
+    console.error(
+      "Generate Test Cases Error:",
+      error.response?.data || error
+    );
+  } finally {
+    setLoadingState(false);
+  }
+};
 
   return (
     <div className="space-y-5 mt-6">
@@ -70,15 +79,16 @@ function UserRepoList({ repoList }: Props) {
             key={repo.id}
             type="single"
             collapsible
+            onValueChange={(value)=>console.log(value)}
             className="border rounded-2xl bg-white shadow-sm hover:shadow-lg transition-all"
           >
-            <AccordionItem value={`item-${index}`} className="border-none">
+            <AccordionItem value={(repo.repoId).toString()} className="border-none">
               <AccordionTrigger className="px-5 py-4 hover:no-underline">
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-4">
                     <Image
                       src="/github-sign.png"
-                      alt="GitHub"
+                      alt="GitHub" 
                       width={42}
                       height={42}
                       className="rounded-lg"
