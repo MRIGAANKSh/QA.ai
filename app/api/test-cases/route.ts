@@ -1,0 +1,23 @@
+import { db, TestCasesTable } from "@/db";
+import { eq } from "drizzle-orm";
+import { NextRequest, NextResponse } from "next/server"
+
+export async function GET(req:NextRequest){
+
+
+    const searchparams=new URL(req.url).searchParams;
+
+    const repoId=searchparams.get('repoId');
+    if(!repoId){
+        return NextResponse.json({error:'repoId is missing'},{status:404})
+    }
+
+
+    const result=await db.select().from(TestCasesTable).where(
+        eq(TestCasesTable.repoId,repoId)
+    )
+
+    return NextResponse.json(result)
+
+
+}

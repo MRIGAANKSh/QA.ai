@@ -52,11 +52,12 @@ const IGNORE_PATHS = [
   ".mp4",
   ".mov",
 ];
-
 function isUsefulFile(path: string) {
   const isIgnored = IGNORE_PATHS.some((item) => path.includes(item));
 
-  const isAllowedExtension = ALLOWED_EXTENSIONS.some((ext) =>
+  if (isIgnored) return false;
+
+  const hasAllowedExtension = ALLOWED_EXTENSIONS.some((ext) =>
     path.endsWith(ext)
   );
 
@@ -64,7 +65,8 @@ function isUsefulFile(path: string) {
     path.includes(item)
   );
 
-  return !isIgnored && isAllowedExtension && isImportantPath;
+  // 🔥 IMPORTANT FIX: relax condition
+  return hasAllowedExtension || isImportantPath;
 }
 
 async function getRepoTree({
@@ -89,10 +91,29 @@ async function getRepoTree({
   );
 
   if (!res.ok) {
-    throw new Error("Failed to fetch GitHub repo tree");
+    const errorText = await res.text();
+    console.log("GitHub Status:", res.status);
+    console.log("GitHub Error:", errorText);
+
+    throw new Error(`Failed to fetch GitHub repo tree (${res.status})`);
   }
 
   const data = await res.json();
+
+  if (!data.tree || !Array.isArray(data.tree)) {
+    return [];
+  }
+
+  const files = data.tree
+    .filter((item: any) => item.type === "blob")
+    .map((item: any) => item.path);
+
+  // debug (VERY IMPORTANT)
+  console.log("Total files:", files.length);
+
+  const usefulFiles = files.filter(isUsefulFile);
+
+  console.log("Useful files:", usefulFiles);
 
   return data.tree
     .filter((item: any) => item.type === "blob")
@@ -100,8 +121,7 @@ async function getRepoTree({
     .slice(0, 25);
 }
 
- const cookieStore=await cookies();
-    const githubToken=cookieStore.get('gh-token')?.value
+ 
 
 
 async function readGithubFile({
@@ -148,6 +168,7 @@ async function readGithubFile({
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    
 
     const {
       userId,
@@ -155,9 +176,42 @@ export async function POST(req: NextRequest) {
       owner,
       repo,
       branch = "main",
-      githubToken,
+      
     } = body;
 
+
+    const cookieStore = await cookies();
+
+    const githubToken = cookieStore.get("gh-token")?.value;
+
+    console.log("========== COOKIE DEBUG ==========");
+    console.log(
+      "All Cookies:",
+      cookieStore.getAll().map((c) => c.name)
+    );
+    console.log(
+      "GitHub Token Exists:",
+      !!githubToken
+    );
+    console.log(
+      "GitHub Token Length:",
+      githubToken?.length
+    );
+    console.log(
+      "GitHub Token Prefix:",
+      githubToken?.substring(0, 10)
+    );
+    console.log("==================================");
+
+    if (!githubToken) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "GitHub token not found in cookies",
+        },
+        { status: 401 }
+      );
+    }
     if (!userId || !owner || !repo || !githubToken) {
       return NextResponse.json(
         {
@@ -248,7 +302,7 @@ Important rules:
 `;
 
     const response = await ai.models.generateContent({
-      model: "gemini-3.1-flash-lite",
+      model: "gemini-2.5-flash",
       contents: prompt,
       config: {
         responseMimeType: "application/json",
