@@ -21,9 +21,26 @@ import {
   TrendingUp,
   Sparkles,
   Loader2,
+  Loader2Icon,
 } from "lucide-react";
 
 import { UserDetailContext } from "@/context/UserDetailsContext";
+import TestCaseList from "./TestCaseList";
+
+
+export type TestCase = {
+  id: number,
+  title: string,
+  description: string,
+  type: string,
+  repoId: number,
+  targetFiles: string[],
+  expectedResult: string,
+  repoName: string,
+  repoOwner: string,
+  targetRoute: string,
+
+}
 
 type Props = {
   repoList: UserRepo[];
@@ -33,62 +50,92 @@ function UserRepoList({ repoList }: Props) {
   const { userDetail } = useContext(UserDetailContext);
 
   const [loading, setLoadingState] = useState(false);
+  const [testCaseLoading, setTestCaseLoading] = useState(false);
+  const [testCases, setTestCases] = useState<TestCase[]>([]);
+
+
 
   const handleGenerateTestCases = async (repo: UserRepo) => {
-  try {
-    setLoadingState(true);
+    try {
+      setLoadingState(true);
 
-    console.log("Repo Data:", repo);
+      console.log("Repo Data:", repo);
 
-    const payload = {
-      userId: userDetail?.id,
-      repoId: repo?.repoId,
-      repo: repo.name,
-      owner: repo.owner,
-      branch: repo.default_branch,
-    };
+      const payload = {
+        userId: userDetail?.id,
+        repoId: repo?.repoId,
+        repo: repo.name,
+        owner: repo.owner,
+        branch: repo.default_branch,
+      };
 
-    console.log("Sending Payload:", payload);
+      console.log("Sending Payload:", payload);
 
-    const result = await axios.post(
-      "/api/generate-test-cases",
-      payload
-    );
+      const result = await axios.post(
+        "/api/generate-test-cases",
+        payload
+      );
 
-    console.log("Success:", result.data);
-  } catch (error: any) {
-    console.error(
-      "Generate Test Cases Error:",
-      error.response?.data || error
-    );
-  } finally {
-    setLoadingState(false);
-  }
-};
+      console.log("Success:", result.data);
+    } catch (error: any) {
+      console.error(
+        "Generate Test Cases Error:",
+        error.response?.data || error
+      );
+    } finally {
+      setLoadingState(false);
+    }
+  };
+  const GetTestCases = async (repoId: number) => {
+    try {
+      setTestCaseLoading(true);
+      setTestCases([]);
+
+      const result = await axios.get(
+        `/api/test-cases?repoId=${repoId}`
+      );
+
+      console.log(result.data);
+
+      setTestCases(result.data || []);
+    } catch (error) {
+      console.error(error);
+      setTestCases([]);
+    } finally {
+      setTestCaseLoading(false);
+    }
+  };
 
   return (
     <div className="space-y-5 mt-6">
-      {repoList.map((repo, index) => {
-        const totalTests = 0;
-        const passedTests = 0;
-        const failedTests = 0;
-        const passRate = 0;
+      <Accordion
 
-        return (
-          <Accordion
-            key={repo.id}
-            type="single"
-            collapsible
-            onValueChange={(value)=>console.log(value)}
-            className="border rounded-2xl bg-white shadow-sm hover:shadow-lg transition-all"
-          >
-            <AccordionItem value={(repo.repoId).toString()} className="border-none">
+        type="single"
+        collapsible
+        onValueChange={(value) => {
+  if (value) {
+    const repoId = Number(value.split("-")[0]);
+    GetTestCases(repoId);
+  }
+}}
+        className="border rounded-2xl bg-white shadow-sm hover:shadow-lg transition-all"
+      >
+        {repoList.map((repo, index) => {
+          const totalTests = 0;
+          const passedTests = 0;
+          const failedTests = 0;
+          const passRate = 0;
+
+          return (
+
+            <AccordionItem key={`${repo.repoId}-${index}`}
+              value={`${repo.repoId}-${index}`} className="border-none">
               <AccordionTrigger className="px-5 py-4 hover:no-underline">
                 <div className="flex items-center justify-between w-full">
                   <div className="flex items-center gap-4">
                     <Image
                       src="/github-sign.png"
-                      alt="GitHub" 
+                      alt="GitHub"
                       width={42}
                       height={42}
                       className="rounded-lg"
@@ -110,11 +157,10 @@ function UserRepoList({ repoList }: Props) {
                   </div>
 
                   <span
-                    className={`text-xs px-3 py-1 rounded-full font-medium ${
-                      repo.private
+                    className={`text-xs px-3 py-1 rounded-full font-medium ${repo.private
                         ? "bg-red-100 text-red-600"
                         : "bg-green-100 text-green-600"
-                    }`}
+                      }`}
                   >
                     {repo.private ? "Private" : "Public"}
                   </span>
@@ -155,39 +201,45 @@ function UserRepoList({ repoList }: Props) {
                     />
                   </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border rounded-xl p-4 bg-gray-50">
-                    <div>
-                      <h3 className="font-medium">
-                        {loading
-                          ? "Generating test cases..."
-                          : "Generate AI Test Cases"}
-                      </h3>
+                  {!testCaseLoading && testCases.length > 0 && <TestCaseList testcaseList={testCases} />}
 
-                      <p className="text-sm text-gray-500 mt-1">
-                        Analyze this repository and generate automated test
-                        cases using AI.
-                      </p>
-                    </div>
+                  {testCaseLoading ? <h2>
+                    <Loader2Icon className="animate-spin h-5 w-5" />
+                  </h2> :
 
-                    <Button
-                      disabled={loading}
-                      className="gap-2"
-                      onClick={() => handleGenerateTestCases(repo)}
-                    >
-                      {loading ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Sparkles className="h-4 w-4" />
-                      )}
-                      Generate Test Cases
-                    </Button>
-                  </div>
+                    testCases.length === 0 && <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border rounded-xl p-4 bg-gray-50">
+                      <div>
+                        <h3 className="font-medium">
+                          {loading
+                            ? "Generating test cases..."
+                            : "Generate AI Test Cases"}
+                        </h3>
+
+                        <p className="text-sm text-gray-500 mt-1">
+                          Analyze this repository and generate automated test
+                          cases using AI.
+                        </p>
+                      </div>
+
+                      <Button
+                        disabled={loading}
+                        className="gap-2"
+                        onClick={() => handleGenerateTestCases(repo)}
+                      >
+                        {loading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Sparkles className="h-4 w-4" />
+                        )}
+                        Generate Test Cases
+                      </Button>
+                    </div>}
                 </div>
               </AccordionContent>
             </AccordionItem>
-          </Accordion>
-        );
-      })}
+
+          );
+        })} </Accordion>
     </div>
   );
 }
