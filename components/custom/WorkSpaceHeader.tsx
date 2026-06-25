@@ -6,7 +6,9 @@ function WorkSpaceHeader() {
   return (
     <div className='flex w-full justify-between p-4'>
       {/*logo*/}
-      <Image src={"/logo.svg"} alt='logo' width={200} height={200}/>
+      <div className="text-3xl font-bold">
+        QA<span className="text-green-600">.ai</span>
+      </div>
 
       {/*menu options*/}
       <ul className='flex gap-5 text-xl'>

@@ -43,6 +43,7 @@ export type TestCase = {
   repoName: string,
   repoOwner: string,
   targetRoute: string,
+  status:string
 
 }
 
@@ -112,13 +113,19 @@ function UserRepoList({ repoList ,setReload}: Props) {
 
       const result = await axios.get(
         `/api/test-cases?repoId=${repoId}`
+        
       );
+
+      const userTestCases=result.data as TestCase[];
+      const passedTestCase=userTestCases?.filter(testCase=>testCase.status=='passed').length||0
+      const failedTestCase=userTestCases?.filter(testCase=>testCase.status=='failed').length||0
+      const passedRate=userTestCases?.length ? Math.round((passedTestCase/userTestCases.length)*100):0
 
       setStatusData({
         totalTests: result.data.length,
-        passedTests: 0,
-        failedTests: 0,
-        passRate: 0
+        passedTests: passedTestCase,
+        failedTests: failedTestCase,
+        passRate: passedRate
 
       })
 
@@ -173,7 +180,7 @@ function UserRepoList({ repoList ,setReload}: Props) {
                       </p>
 
                       <p className="text-xs text-gray-400">
-                        Branch: {repo.default_branch}
+                        Branch: main
                       </p>
                     </div>
                   </div>
@@ -247,7 +254,7 @@ function UserRepoList({ repoList ,setReload}: Props) {
                   </div>
 
                   {!testCaseLoading && testCases.length > 0 &&
-                    <TestCaseList testcaseList={testCases} onReload={(repoId) => GetTestCases(repoId)} />}
+                    <TestCaseList testcaseList={testCases} repository={repo} onReload={(repoId) => GetTestCases(repoId)} />}
 
                   {testCaseLoading ? <h2>
                     <Loader2Icon className="animate-spin h-5 w-5" />

@@ -60,8 +60,11 @@ export const TestCasesTable = pgTable("test_cases", {
   // Later you can update these fields
   browserbaseScript: text("browserbase_script"),
   status: varchar("status", { length: 100 }).default("generated"),
+  logs:jsonb("logs").$type<string[]>().default([]),
 
   createdAt: timestamp("created_at").defaultNow(),
+  sessionId:varchar("sessionid",{length:255}),
+ sessionUrl:varchar("sessionurl",{length:255}),
 });
 
 
