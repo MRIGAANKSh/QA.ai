@@ -30,7 +30,9 @@ export const repositories=pgTable("repositories",{
   htmlUrl:text("html_url").notNull(),
   description:text("description"),
   updatedAt:timestamp("updated_at").notNull(),
-  owner:text("owner").notNull()
+  owner:text("owner").notNull(),
+  targetDomain:varchar("target_domain").default("http://localhost:3000/"),
+  globalinstruction:text('global-instruction'),
 });
 
 

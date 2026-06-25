@@ -4,6 +4,7 @@ import { Checkbox } from "../ui/checkbox";
 import { Badge } from "../ui/badge";
 import { Play, RefreshCw, SettingsIcon } from "lucide-react";
 import { Button } from "../ui/button";
+import TestCaseSettingDialog from "./TestCaseSettingDialog";
 
 type Props = {
   testcaseList: TestCase[];
@@ -78,13 +79,9 @@ function TestCaseList({ testcaseList,onReload }: Props) {
             Pending
           </Badge>
 
-          <Button
-            size="icon"
-            variant="outline"
-            className="hover:border-green-500 hover:text-green-600"
-          >
-            <SettingsIcon className="h-4 w-4" />
-          </Button>
+         <TestCaseSettingDialog
+  testCase={testCase} setReload={onReload}
+/>  
         </div>
       </div>
     ))}
