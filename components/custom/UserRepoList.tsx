@@ -46,8 +46,22 @@ type Props = {
   repoList: UserRepo[];
 };
 
+type StatusData={
+  totalTests:number,
+  passedTests:number,
+  failedTests:number,
+  passRate:number
+}
+
 function UserRepoList({ repoList }: Props) {
   const { userDetail } = useContext(UserDetailContext);
+
+  const [statusData,setStatusData]=useState<StatusData>({
+    totalTests:0,
+    passedTests:0,
+    failedTests: 0,
+    passRate:0
+  })
 
   const [loading, setLoadingState] = useState(false);
   const [testCaseLoading, setTestCaseLoading] = useState(false);
@@ -95,7 +109,13 @@ function UserRepoList({ repoList }: Props) {
         `/api/test-cases?repoId=${repoId}`
       );
 
-      console.log(result.data);
+      setStatusData({
+        totalTests:result.data.length,
+        passedTests:0,
+        failedTests:0,
+        passRate:0
+
+      })
 
       setTestCases(result.data || []);
     } catch (error) {
@@ -121,10 +141,7 @@ function UserRepoList({ repoList }: Props) {
         className="border rounded-2xl bg-white shadow-sm hover:shadow-lg transition-all"
       >
         {repoList.map((repo, index) => {
-          const totalTests = 0;
-          const passedTests = 0;
-          const failedTests = 0;
-          const passRate = 0;
+         
 
           return (
 
@@ -172,14 +189,14 @@ function UserRepoList({ repoList }: Props) {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <StatusCard
                       title="Total Tests"
-                      value={totalTests}
+                      value={statusData?.totalTests}
                       icon={<ListChecks className="h-5 w-5 text-blue-600" />}
                       bgColor="bg-blue-50"
                     />
 
                     <StatusCard
                       title="Passed"
-                      value={passedTests}
+                      value={statusData?.passedTests}
                       icon={
                         <CheckCircle2 className="h-5 w-5 text-green-600" />
                       }
@@ -188,20 +205,21 @@ function UserRepoList({ repoList }: Props) {
 
                     <StatusCard
                       title="Failed"
-                      value={failedTests}
+                      value={statusData?.failedTests}
                       icon={<XCircle className="h-5 w-5 text-red-600" />}
                       bgColor="bg-red-50"
                     />
 
                     <StatusCard
                       title="Pass Rate"
-                      value={`${passRate}%`}
+                      value={`${statusData?.passRate}%`}
                       icon={<TrendingUp className="h-5 w-5 text-purple-600" />}
                       bgColor="bg-purple-50"
                     />
                   </div>
 
-                  {!testCaseLoading && testCases.length > 0 && <TestCaseList testcaseList={testCases} />}
+                  {!testCaseLoading && testCases.length > 0 && 
+                  <TestCaseList testcaseList={testCases} onReload={(repoId) => GetTestCases(repoId)} />}
 
                   {testCaseLoading ? <h2>
                     <Loader2Icon className="animate-spin h-5 w-5" />
