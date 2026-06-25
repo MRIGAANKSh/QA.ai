@@ -22,10 +22,14 @@ import {
   Sparkles,
   Loader2,
   Loader2Icon,
+  Globe2Icon,
+  Settings2,
+  Link2Icon,
 } from "lucide-react";
 
 import { UserDetailContext } from "@/context/UserDetailsContext";
 import TestCaseList from "./TestCaseList";
+import RepoSettings from "./RepoSettings";
 
 
 export type TestCase = {
@@ -44,23 +48,24 @@ export type TestCase = {
 
 type Props = {
   repoList: UserRepo[];
+  setReload:any
 };
 
-type StatusData={
-  totalTests:number,
-  passedTests:number,
-  failedTests:number,
-  passRate:number
+type StatusData = {
+  totalTests: number,
+  passedTests: number,
+  failedTests: number,
+  passRate: number
 }
 
-function UserRepoList({ repoList }: Props) {
+function UserRepoList({ repoList ,setReload}: Props) {
   const { userDetail } = useContext(UserDetailContext);
 
-  const [statusData,setStatusData]=useState<StatusData>({
-    totalTests:0,
-    passedTests:0,
+  const [statusData, setStatusData] = useState<StatusData>({
+    totalTests: 0,
+    passedTests: 0,
     failedTests: 0,
-    passRate:0
+    passRate: 0
   })
 
   const [loading, setLoadingState] = useState(false);
@@ -110,10 +115,10 @@ function UserRepoList({ repoList }: Props) {
       );
 
       setStatusData({
-        totalTests:result.data.length,
-        passedTests:0,
-        failedTests:0,
-        passRate:0
+        totalTests: result.data.length,
+        passedTests: 0,
+        failedTests: 0,
+        passRate: 0
 
       })
 
@@ -133,15 +138,15 @@ function UserRepoList({ repoList }: Props) {
         type="single"
         collapsible
         onValueChange={(value) => {
-  if (value) {
-    const repoId = Number(value.split("-")[0]);
-    GetTestCases(repoId);
-  }
-}}
+          if (value) {
+            const repoId = Number(value.split("-")[0]);
+            GetTestCases(repoId);
+          }
+        }}
         className="border rounded-2xl bg-white shadow-sm hover:shadow-lg transition-all"
       >
         {repoList.map((repo, index) => {
-         
+
 
           return (
 
@@ -175,8 +180,8 @@ function UserRepoList({ repoList }: Props) {
 
                   <span
                     className={`text-xs px-3 py-1 rounded-full font-medium ${repo.private
-                        ? "bg-red-100 text-red-600"
-                        : "bg-green-100 text-green-600"
+                      ? "bg-red-100 text-red-600"
+                      : "bg-green-100 text-green-600"
                       }`}
                   >
                     {repo.private ? "Private" : "Public"}
@@ -186,6 +191,29 @@ function UserRepoList({ repoList }: Props) {
 
               <AccordionContent className="px-5 pb-5">
                 <div className="pt-4 space-y-5">
+                  <div className="flex items-center gap-4 rounded-xl border bg-gray-50 p-4 shadow-sm">
+
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white shadow">
+                      <Link2Icon className="h-5 w-5 text-green-600" />
+                    </div>
+
+
+                    <div className="flex flex-col">
+                      <h2 className="text-sm font-medium text-gray-500">
+                        Target Domain
+                      </h2>
+
+                      <span className="text-sm font-semibold text-gray-900">
+                        {repo?.targetDomain || "Not Provided"}
+                      </span>
+                    </div>
+
+
+                    <div className="ml-auto flex items-center gap-3">
+                      <RepoSettings repo={repo} setReload={setReload}/>
+                    </div>
+
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <StatusCard
                       title="Total Tests"
@@ -218,8 +246,8 @@ function UserRepoList({ repoList }: Props) {
                     />
                   </div>
 
-                  {!testCaseLoading && testCases.length > 0 && 
-                  <TestCaseList testcaseList={testCases} onReload={(repoId) => GetTestCases(repoId)} />}
+                  {!testCaseLoading && testCases.length > 0 &&
+                    <TestCaseList testcaseList={testCases} onReload={(repoId) => GetTestCases(repoId)} />}
 
                   {testCaseLoading ? <h2>
                     <Loader2Icon className="animate-spin h-5 w-5" />

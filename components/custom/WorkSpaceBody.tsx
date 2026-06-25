@@ -26,7 +26,9 @@ export type UserRepo = {
     language: string | null;
     default_branch: string;
     owner: string,
-    updated_at: string;
+    updated_at: string,
+    targetDomain?:string,
+    globalinstruction?:string;
  
 };
 
@@ -106,7 +108,7 @@ const { userDetail } = useContext(UserDetailContext);
 
             <Card className='mt-10'>
                 <CardContent>
-{!userRepoList ?<EmptyWorkspace/> :<UserRepoList repoList={userRepoList}/>}
+{!userRepoList ?<EmptyWorkspace/> :<UserRepoList repoList={userRepoList} setReload={()=>GetUserAddedRepoList()}/>}
 
                 </CardContent>
                 
