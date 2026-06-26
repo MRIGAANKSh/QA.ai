@@ -1,54 +1,107 @@
-"use client"
-import { UserButton } from "@clerk/nextjs";
+"use client";
+
+import {
+  UserButton,
+  SignInButton,
+  useUser,
+} from "@clerk/nextjs";
 import React from "react";
 
 export default function Home() {
+  const { isSignedIn } = useUser();
+
   return (
-    <main style={styles.container}>
-      {/* Gradient Blurs */}
-      <div style={styles.blurTop}></div>
-      <div style={styles.blurBottom}></div>
+    <>
+      <style>{`
+        @media (max-width: 768px) {
+          .qa-title { font-size: 3.8rem !important; }
+          .qa-subtitle { font-size: 1.05rem !important; }
+          .qa-hero { min-height: 80vh !important; padding: 1rem !important; }
+          .qa-badge { font-size: 0.82rem !important; }
+          .qa-primary-btn, .qa-secondary-btn { padding: 0.85rem 2rem !important; font-size: 0.95rem !important; }
+        }
+        @media (max-width: 480px) {
+          .qa-title { font-size: 2.6rem !important; letter-spacing: -0.05em !important; }
+          .qa-subtitle { font-size: 0.95rem !important; }
+          .qa-hero { padding: 0.5rem !important; }
+          .qa-button-group { flex-direction: column !important; align-items: center !important; }
+          .qa-primary-btn, .qa-secondary-btn { width: 100% !important; text-align: center !important; }
+          .qa-logo { font-size: 1.4rem !important; }
+          .qa-signin-btn { padding: 0.6rem 1.2rem !important; font-size: 0.85rem !important; }
+        }
+      `}</style>
 
-      {/* Navbar */}
-      <nav style={styles.navbar}>
-        <div style={styles.logo}>
-          QA<span style={styles.logoGreen}>.AI</span>
-        </div>
+      <main style={styles.container}>
+        {/* Gradient Blurs */}
+        <div style={styles.blurTop}></div>
+        <div style={styles.blurBottom}></div>
 
-        <UserButton />
-      </nav>
+        {/* Navbar */}
+        <nav style={styles.navbar}>
+          <div className="qa-logo" style={styles.logo}>
+            QA<span style={styles.logoGreen}>.AI</span>
+          </div>
 
-      {/* Hero */}
-      <section style={styles.hero}>
-        <div style={styles.badge}>AI Powered Testing Platform</div>
+          {isSignedIn ? (
+            <UserButton
+              appearance={{
+                elements: {
+                  avatarBox: {
+                    width: "42px",
+                    height: "42px",
+                    border: "2px solid #22c55e",
+                    boxShadow: "0 8px 20px rgba(34,197,94,.25)",
+                  },
+                },
+              }}
+            />
+          ) : (
+            <SignInButton mode="modal">
+              <button className="qa-signin-btn" style={styles.signInButton}>
+                Sign In
+              </button>
+            </SignInButton>
+          )}
+        </nav>
 
-        <h1 style={styles.title}>
-          Intelligent Testing.
-          <br />
-          <span style={styles.gradientText}>Better Software.</span>
-        </h1>
+        {/* Hero */}
+        <section className="qa-hero" style={styles.hero}>
+          <div className="qa-badge" style={styles.badge}>AI Powered Testing Platform</div>
 
-        <p style={styles.subtitle}>
-          QA.AI helps teams automate testing, detect issues early,
-          and ship high-quality software with confidence.
-        </p>
+          <h1 className="qa-title" style={styles.title}>
+            Intelligent Testing.
+            <br />
+            <span style={styles.gradientText}>Better Software.</span>
+          </h1>
 
-        <div style={styles.buttonGroup}>
-          <div style={styles.buttonGroup}>
-  <a href="#" style={styles.primaryButton}>
-    Get Started Free
-  </a>
+          <p className="qa-subtitle" style={styles.subtitle}>
+            QA.AI helps teams automate testing, detect issues early,
+            and ship high-quality software with confidence.
+          </p>
 
-  <a href="#" style={styles.secondaryButton}>
-    Watch Demo
-  </a>
-</div>
-        </div>
-      </section>
+          <div className="qa-button-group" style={styles.buttonGroup}>
+            {isSignedIn ? (
+              <a href="/workspace" className="qa-primary-btn" style={styles.primaryButton}>
+                Get Started Free
+              </a>
+            ) : (
+              <SignInButton mode="modal">
+                <button className="qa-primary-btn" style={styles.primaryButton}>
+                  Get Started Free
+                </button>
+              </SignInButton>
+            )}
 
-      {/* Bottom Waves */}
-      <div style={styles.wave}></div>
-    </main>
+            <a href="/Support" className="qa-secondary-btn" style={styles.secondaryButton}>
+              Support
+            </a>
+          </div>
+        </section>
+
+        {/* Bottom Waves */}
+        <div style={styles.wave}></div>
+      </main>
+    </>
   );
 }
 
@@ -62,6 +115,7 @@ const styles: Record<string, React.CSSProperties> = {
     fontFamily:
       "'Inter', 'SF Pro Display', system-ui, sans-serif",
     padding: "2rem",
+    boxSizing: "border-box",
   },
 
   navbar: {
@@ -94,6 +148,8 @@ const styles: Record<string, React.CSSProperties> = {
     margin: "0 auto",
     position: "relative",
     zIndex: 5,
+    padding: "2rem 1rem",
+    boxSizing: "border-box",
   },
 
   badge: {
@@ -142,35 +198,54 @@ const styles: Record<string, React.CSSProperties> = {
     justifyContent: "center",
   },
 
-primaryButton: {
-  padding: "1rem 2.8rem",
-  borderRadius: "999px",
-  background:
-    "linear-gradient(135deg, #16a34a 0%, #22c55e 50%, #4ade80 100%)",
-  color: "#fff",
-  textDecoration: "none",
-  fontWeight: 700,
-  fontSize: "1rem",
-  letterSpacing: "-0.02em",
-  border: "none",
-  boxShadow:
-    "0 12px 32px rgba(34,197,94,0.28), 0 4px 12px rgba(34,197,94,0.15)",
-  transition: "all .3s ease",
-},
+  primaryButton: {
+    padding: "1rem 2.8rem",
+    borderRadius: "999px",
+    background:
+      "linear-gradient(135deg,#16a34a 0%,#22c55e 50%,#4ade80 100%)",
+    color: "#fff",
+    textDecoration: "none",
+    fontWeight: 700,
+    fontSize: "1rem",
+    letterSpacing: "-0.02em",
+    border: "none",
+    cursor: "pointer",
+    boxShadow:
+      "0 12px 32px rgba(34,197,94,.28),0 4px 12px rgba(34,197,94,.15)",
+    transition: "all .3s ease",
+  },
 
-secondaryButton: {
-  padding: "1rem 2.8rem",
-  borderRadius: "999px",
-  background: "rgba(255,255,255,0.85)",
-  color: "#166534",
-  textDecoration: "none",
-  fontWeight: 600,
-  fontSize: "1rem",
-  border: "1px solid rgba(34,197,94,0.15)",
-  backdropFilter: "blur(12px)",
-  boxShadow: "0 8px 24px rgba(15,23,42,0.06)",
-  transition: "all .3s ease",
-},
+  secondaryButton: {
+    padding: "1rem 2.8rem",
+    borderRadius: "999px",
+    background: "rgba(255,255,255,.85)",
+    color: "#166534",
+    textDecoration: "none",
+    fontWeight: 600,
+    fontSize: "1rem",
+    border: "1px solid rgba(34,197,94,.15)",
+    backdropFilter: "blur(12px)",
+    boxShadow: "0 8px 24px rgba(15,23,42,.06)",
+    transition: "all .3s ease",
+  },
+
+  signInButton: {
+    padding: "0.75rem 1.75rem",
+    borderRadius: "999px",
+    background: "rgba(255,255,255,0.45)",
+    color: "#166534",
+    border: "1.5px solid rgba(34,197,94,0.25)",
+    cursor: "pointer",
+    fontWeight: 600,
+    fontSize: "0.95rem",
+    letterSpacing: "-0.02em",
+    backdropFilter: "blur(18px)",
+    WebkitBackdropFilter: "blur(18px)",
+    transition: "all .25s ease",
+    boxShadow:
+      "0 8px 24px rgba(15,23,42,.04), inset 0 1px 0 rgba(255,255,255,.7)",
+  },
+
   blurTop: {
     position: "absolute",
     top: "-150px",
@@ -202,7 +277,7 @@ secondaryButton: {
     width: "110%",
     height: "280px",
     background:
-      "radial-gradient(circle at top, rgba(34,197,94,0.25), transparent 70%)",
+      "radial-gradient(circle at top, rgba(34,197,94,.25), transparent 70%)",
     filter: "blur(20px)",
     borderRadius: "50%",
   },
