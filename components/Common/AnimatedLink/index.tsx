@@ -1,22 +1,11 @@
 'use client';
+
 import { useState } from 'react';
+import { Variants } from 'framer-motion';
 import { Div, Word, Span, AbsoluteContainer } from './styles';
 
-type AnimationProps = {
-  rest: {
-    y: number;
-  };
-  hover: {
-    y: number;
-    transition: {
-      duration: number;
-      ease: number[];
-      type: string;
-    };
-  };
-};
 
-const titleAnimation = {
+const titleAnimation: Variants = {
   rest: {
     transition: {
       staggerChildren: 0.005,
@@ -29,7 +18,8 @@ const titleAnimation = {
   },
 };
 
-const letterAnimation = {
+
+const letterAnimation: Variants = {
   rest: {
     y: 0,
   },
@@ -43,7 +33,8 @@ const letterAnimation = {
   },
 };
 
-const letterAnimationTwo = {
+
+const letterAnimationTwo: Variants = {
   rest: {
     y: 25,
   },
@@ -57,8 +48,10 @@ const letterAnimationTwo = {
   },
 };
 
+
 const AnimatedLink = ({ title }: { title: string }) => {
   const [isHovered, setIsHovered] = useState(false);
+
   return (
     <Div
       onMouseEnter={() => setIsHovered(true)}
@@ -69,6 +62,7 @@ const AnimatedLink = ({ title }: { title: string }) => {
         animations={letterAnimation}
         isHovered={isHovered}
       />
+
       <AbsoluteContainer>
         <AnimatedWord
           title={title}
@@ -82,13 +76,14 @@ const AnimatedLink = ({ title }: { title: string }) => {
 
 export default AnimatedLink;
 
+
 const AnimatedWord = ({
   title,
   animations,
   isHovered,
 }: {
   title: string;
-  animations: AnimationProps;
+  animations: Variants;
   isHovered: boolean;
 }) => (
   <Word
