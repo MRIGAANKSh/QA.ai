@@ -2,10 +2,11 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import Provider from "./provider";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
-  title: "Next.js Premium Startup Boilerplate",
-  description: "Created using the ultimate interactive Next.js stack generator CLI.",
+  title: "QA.ai",
+  description: "Agentic Automated Testing platform.",
 };
 
 export default function RootLayout({
@@ -15,13 +16,17 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-    <html lang="en">
-      <body style={{ margin: 0, padding: 0 }}>
-        <Provider>
-          {children}
-        </Provider>
-      </body>
-    </html> 
+      <html lang="en">
+        <body style={{ margin: 0, padding: 0 }}>
+
+          <Provider>
+            {children}
+          </Provider>
+
+          <Toaster />
+
+        </body>
+      </html>
     </ClerkProvider>
   );
 }

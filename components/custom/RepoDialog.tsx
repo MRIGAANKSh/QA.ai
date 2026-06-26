@@ -45,11 +45,7 @@ function RepoDialog() {
   const GetRepos = async () => {
     try {
       setLoading(true);
-
       const result = await axios.get("/api/github/repos");
-
-      console.log("Repos:", result.data);
-
       setRepolist(result.data);
     } catch (error) {
       console.error("Failed to fetch repos:", error);
@@ -60,9 +56,7 @@ function RepoDialog() {
 
   const filteredRepoList = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-
     if (!q) return repolist;
-
     return repolist.filter((repo) =>
       repo.full_name.toLowerCase().includes(q)
     );
@@ -70,11 +64,9 @@ function RepoDialog() {
 
   const SaveRepoToDB = async () => {
     if (!selectedRepo) return;
-
     try {
       setSaving(true);
-
-      const result = await axios.post("/api/user-repo", {
+      await axios.post("/api/user-repo", {
         repo_id: selectedRepo.id,
         user_id: userDetail?.id,
         name: selectedRepo.name,
@@ -86,18 +78,10 @@ function RepoDialog() {
         owner: selectedRepo.owner,
         language: selectedRepo.language,
       });
-
-      console.log(result.data);
-
-      // Reset state
       setSelectedRepo(null);
       setSearchTerm("");
       setRepolist([]);
-
-      // Close dialog
       setOpen(false);
-
-      // Refresh page/server components
       router.refresh();
     } catch (error) {
       console.error("Failed to save repo:", error);
@@ -111,35 +95,33 @@ function RepoDialog() {
       open={open}
       onOpenChange={(value) => {
         setOpen(value);
-
-        if (value && repolist.length === 0) {
-          GetRepos();
-        }
+        if (value && repolist.length === 0) GetRepos();
       }}
     >
       <DialogTrigger asChild>
         <Button>+ Add Repo</Button>
       </DialogTrigger>
 
-      <DialogContent>
+      <DialogContent className="w-[calc(100vw-2rem)] sm:w-full max-w-lg mx-auto rounded-xl p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle>Add Repository</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="text-lg sm:text-xl">Add Repository</DialogTitle>
+          <DialogDescription className="text-sm">
             Search and add one of your repositories.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="max-h-80 overflow-y-auto">
+        <div className="max-h-64 sm:max-h-80 overflow-y-auto mt-2">
           <Input
             placeholder="Search Repo by Name"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            className="text-sm"
           />
 
           {loading ? (
-            <p className="mt-4">Loading repositories...</p>
+            <p className="mt-4 text-sm text-gray-500">Loading repositories...</p>
           ) : filteredRepoList.length === 0 ? (
-            <p className="mt-4">No repositories found.</p>
+            <p className="mt-4 text-sm text-gray-500">No repositories found.</p>
           ) : (
             <ul className="space-y-2 mt-4">
               {filteredRepoList.map((repo) => (
@@ -152,10 +134,11 @@ function RepoDialog() {
                       : "hover:bg-gray-100"
                   }`}
                 >
-                  <div className="font-medium">{repo.full_name}</div>
-
+                  <div className="font-medium text-sm sm:text-base truncate">
+                    {repo.full_name}
+                  </div>
                   {repo.description && (
-                    <div className="text-sm text-gray-500 mt-1">
+                    <div className="text-xs sm:text-sm text-gray-500 mt-1 line-clamp-2">
                       {repo.description}
                     </div>
                   )}
@@ -165,14 +148,14 @@ function RepoDialog() {
           )}
         </div>
 
-        <DialogFooter className="flex gap-5">
+        <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 mt-4">
           <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline" className="w-full sm:w-auto">Cancel</Button>
           </DialogClose>
-
           <Button
             onClick={SaveRepoToDB}
             disabled={!selectedRepo || saving}
+            className="w-full sm:w-auto"
           >
             {saving ? "Saving..." : "Add Repository"}
           </Button>
@@ -182,4 +165,4 @@ function RepoDialog() {
   );
 }
 
-export default RepoDialog; 
+export default RepoDialog;

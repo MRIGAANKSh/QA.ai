@@ -180,7 +180,7 @@ Input names, placeholder texts, or labels (e.g. \`page.getByPlaceholder('Enter y
 Button texts (e.g. \`page.getByRole('button', { name: /submit/i })\` or \`page.locator('button:has-text("Submit")')\`).
 Apply extreme selector resilience:
 If a specific selector or locator might fail, use flexible text-matching locators or check multiple variations.
-ALWAYS wait for an element to be visible before interacting with it: \`await page.waitForSelector('selector-or-text', { state: 'visible', timeout: 4000 }).catch(() => { })\`.
+ALWAYS wait for an element to be visible before interacting with it: \`await page.waitForSelector('selector-or-text', { state: 'visible', timeout: 40000 }).catch(() => { })\`.
 Scroll elements into view before interaction to prevent out-of-bounds clicks: \`await locator.scrollIntoViewIfNeeded().catch(() => { })\`.
 If standard click fails or throws a timeout, try forcing it or using DOM-based dispatch click as a safe backup:
 \`await locator.click({ force: true, timeout: 2000 }).catch(async () => { await locator.evaluate(node => node.click()).catch(() => { }) })\`
