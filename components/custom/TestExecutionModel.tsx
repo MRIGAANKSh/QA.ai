@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -22,7 +21,6 @@ import {
     ExternalLink,
     Globe,
     Code,
-    RefreshCw,
     PlayCircle,
     ChevronRight,
     Sparkles,
@@ -37,7 +35,7 @@ type Props = {
     isOpen: boolean;
     onClose: () => void;
     testCases: TestCase[];
-    repository: any; // Connected repository config
+    repository: any;
 };
 
 type RunResult = {
@@ -56,13 +54,12 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
     const [isExecuting, setIsExecuting] = useState(false);
     const [results, setResults] = useState<Record<number, RunResult>>({});
     const [selectedDetailId, setSelectedDetailId] = useState<number | null>(null);
-
-    // Advanced Options states
     const [executionMode, setExecutionMode] = useState<"cache" | "generate">("cache");
     const [customPrompt, setCustomPrompt] = useState("");
     const [showOptions, setShowOptions] = useState(false);
+    // Mobile: show queue or detail panel
+    const [mobileView, setMobileView] = useState<"queue" | "detail">("queue");
 
-    // Initialize states when testCases change or modal opens
     useEffect(() => {
         if (isOpen && testCases.length > 0) {
             const initial: Record<number, RunResult> = {};
@@ -70,7 +67,6 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
                 const tcStatus = (tc as any).status;
                 const tcLogs = (tc as any).logs;
                 const hasPreviousLogs = Array.isArray(tcLogs) && tcLogs.length > 0;
-
                 initial[tc.id] = {
                     testCaseId: tc.id,
                     status: (tcStatus === "passed" || tcStatus === "failed") ? tcStatus : "idle",
@@ -85,32 +81,22 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
             setCurrentIdx(-1);
             setIsExecuting(false);
             setCustomPrompt("");
-            
-            // Prefill with repository's saved website URL if available
             setBaseUrl(repository?.targetDomain || repository?.websiteUrl || "http://localhost:3000");
-
-            // Auto-detect if any selected testcase doesn't have a cached script. 
-            // If even one doesn't have a script, default to "generate" mode.
             const hasMissingScript = testCases.some(tc => !tc.browserbaseScript);
             setExecutionMode(hasMissingScript ? "generate" : "cache");
         }
     }, [isOpen, testCases, repository]);
 
-    // Handle executing the queue sequentially
     useEffect(() => {
         if (!isExecuting || currentIdx < 0 || currentIdx >= testCases.length) {
-            if (currentIdx >= testCases.length) {
-                setIsExecuting(false);
-            }
+            if (currentIdx >= testCases.length) setIsExecuting(false);
             return;
         }
 
         const runTest = async () => {
             const currentTestCase = testCases[currentIdx];
             const tcId = currentTestCase.id;
-
             setSelectedDetailId(tcId);
-            
             const isRegenerating = executionMode === "generate" || !results[tcId]?.browserbaseScript;
 
             setResults((prev) => ({
@@ -118,25 +104,20 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
                 [tcId]: {
                     ...prev[tcId],
                     status: isRegenerating ? "generating" : "running",
-                    logs: [
-                        isRegenerating 
-                            ? "[SYSTEM] Connecting to AI agent to analyze files and generate script..."
-                            : "[SYSTEM] Found pre-generated script cached in database, preparing execution..."
-                    ],
+                    logs: [isRegenerating
+                        ? "[SYSTEM] Connecting to AI agent to analyze files and generate script..."
+                        : "[SYSTEM] Found pre-generated script cached in database, preparing execution..."],
                 },
             }));
 
             try {
-                // Call run API with advanced flags
                 const res = await axios.post("/api/test-cases/run", {
                     testCaseId: tcId,
                     baseUrl: baseUrl.trim(),
-                    mode: executionMode, // "cache" (direct run) or "generate" (regenerate)
+                    mode: executionMode,
                     customPrompt: customPrompt.trim(),
                 });
-
                 const data = res.data;
-
                 setResults((prev) => ({
                     ...prev,
                     [tcId]: {
@@ -162,7 +143,6 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
                 }));
             }
 
-            // Move to next item in the queue
             setCurrentIdx((prev) => prev + 1);
         };
 
@@ -170,7 +150,6 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
     }, [isExecuting, currentIdx, testCases, baseUrl, executionMode]);
 
     const startExecution = () => {
-        // Reset all statuses
         const resetResults: Record<number, RunResult> = {};
         testCases.forEach((tc) => {
             resetResults[tc.id] = {
@@ -196,170 +175,191 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            
-            <DialogContent className="max-w-5xl h-[90vh] flex flex-col p-6 gap-4 bg-white rounded-2xl shadow-2xl border overflow-hidden select-none">
-                <DialogHeader className="border-b pb-4 flex flex-row items-center justify-between shrink-0">
-                    <div>
-                        <DialogTitle className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                            <PlayCircle className="text-primary h-6 w-6" />
-                            Browserbase Cloud Test Runner
-                        </DialogTitle>
-                        <DialogDescription className="text-gray-500 text-sm">
-                            Run automation scripts completely in the cloud using Browserbase headless infrastructure.
-                        </DialogDescription>
-                    </div>
-                </DialogHeader>
+            <DialogContent className="w-[calc(100vw-16px)] max-w-5xl h-[92dvh] sm:h-[90vh] flex flex-col p-0 gap-0 bg-white rounded-2xl shadow-2xl border overflow-hidden select-none">
 
-                {/* Target Configuration Header */}
-                <div className="flex flex-col bg-gray-50 p-4 rounded-2xl border border-gray-200/80 gap-3 shrink-0">
-                    <div className="flex flex-col sm:flex-row gap-4 items-end">
-                        <div className="flex-1 space-y-1.5">
-                            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
-                                <Globe className="h-3.5 w-3.5 text-primary" /> Target Website URL
+                {/* ── Header ── */}
+                <div className="border-b px-4 py-3 sm:px-6 sm:py-4 shrink-0">
+                    <DialogHeader>
+                        <DialogTitle className="text-base sm:text-xl font-bold text-gray-900 flex items-center gap-2">
+                            <PlayCircle className="text-primary h-5 w-5 shrink-0" />
+                            <span className="truncate">Browserbase Cloud Test Runner</span>
+                        </DialogTitle>
+                        <DialogDescription className="text-gray-500 text-xs sm:text-sm hidden sm:block">
+                            Run automation scripts in the cloud using Browserbase headless infrastructure.
+                        </DialogDescription>
+                    </DialogHeader>
+                </div>
+
+                {/* ── Config bar ── */}
+                <div className="flex flex-col bg-gray-50 px-4 py-3 sm:px-5 sm:py-4 border-b gap-3 shrink-0">
+                    {/* URL + buttons */}
+                    <div className="flex flex-col xs:flex-row gap-2 items-stretch xs:items-end">
+                        <div className="flex-1 space-y-1">
+                            <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-1">
+                                <Globe className="h-3 w-3 text-primary" /> Target URL
                             </label>
                             <Input
-                                placeholder="e.g. http://localhost:3000"
+                                placeholder="http://localhost:3000"
                                 value={baseUrl}
                                 onChange={(e) => setBaseUrl(e.target.value)}
                                 disabled={isExecuting}
-                                className="bg-white border-gray-300 font-mono text-sm shadow-xs h-10"
+                                className="bg-white border-gray-300 font-mono text-xs h-9 shadow-xs"
                             />
                         </div>
-                        <div className="flex gap-2.5">
+                        <div className="flex gap-2 shrink-0">
                             <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => setShowOptions(!showOptions)}
-                                className={`h-10 px-4 font-medium text-xs gap-1.5 transition-colors border-gray-300 ${showOptions ? "bg-primary/5 text-primary border-primary/30" : ""}`}
+                                className={`h-9 px-3 text-xs gap-1 border-gray-300 ${showOptions ? "bg-primary/5 text-primary border-primary/30" : ""}`}
                             >
-                                <SlidersHorizontal className="h-4 w-4" /> 
-                                Execution Options
-                                {showOptions ? <ChevronUp className="h-3 w-3 ml-0.5" /> : <ChevronDown className="h-3 w-3 ml-0.5" />}
+                                <SlidersHorizontal className="h-3.5 w-3.5" />
+                                <span className="hidden sm:inline">Options</span>
+                                {showOptions ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                             </Button>
                             {!isExecuting ? (
                                 <Button
                                     onClick={startExecution}
-                                    className="h-10 bg-primary hover:bg-primary/95 text-white shadow-md font-medium px-6 gap-2"
+                                    className="h-9 bg-primary hover:bg-primary/95 text-white font-medium px-4 gap-1.5 text-xs"
                                 >
-                                    <Play className="h-4 w-4 fill-white" /> Start Execution
+                                    <Play className="h-3.5 w-3.5 fill-white" />
+                                    <span>Start Execution</span>
                                 </Button>
                             ) : (
                                 <Button
                                     onClick={stopExecution}
                                     variant="destructive"
-                                    className="h-10 px-6 font-medium gap-2"
+                                    className="h-9 px-4 font-medium gap-1.5 text-xs"
                                 >
-                                    <Loader2 className="h-4 w-4 animate-spin" /> Stop Runner
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Stop
                                 </Button>
                             )}
                         </div>
                     </div>
 
-                    {/* Expandable Advanced Options Section */}
+                    {/* Advanced options */}
                     {showOptions && (
-                        <div className="pt-3 border-t border-gray-200/60 grid grid-cols-1 md:grid-cols-3 gap-5 animate-in fade-in slide-in-from-top-2 duration-200">
-                            {/* Execution Mode Segment */}
-                            <div className="md:col-span-1 space-y-1.5">
-                                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Run Mode</span>
+                        <div className="pt-3 border-t border-gray-200/60 grid grid-cols-1 sm:grid-cols-3 gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
+                            <div className="sm:col-span-1 space-y-1">
+                                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Run Mode</span>
                                 <div className="grid grid-cols-2 bg-gray-200/60 p-1 rounded-lg border border-gray-200">
                                     <button
                                         type="button"
                                         disabled={isExecuting}
                                         onClick={() => setExecutionMode("cache")}
-                                        className={`flex items-center justify-center gap-1.5 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                                            executionMode === "cache" 
-                                                ? "bg-white text-gray-800 shadow-xs" 
-                                                : "text-gray-500 hover:text-gray-700"
-                                        } disabled:opacity-50`}
+                                        className={`flex items-center justify-center gap-1 py-1.5 rounded-md text-[11px] font-semibold transition-all ${executionMode === "cache" ? "bg-white text-gray-800 shadow-xs" : "text-gray-500 hover:text-gray-700"} disabled:opacity-50`}
                                     >
-                                        <Database className="h-3.5 w-3.5" /> Run Cached
+                                        <Database className="h-3 w-3" /> Cached
                                     </button>
                                     <button
                                         type="button"
                                         disabled={isExecuting}
                                         onClick={() => setExecutionMode("generate")}
-                                        className={`flex items-center justify-center gap-1.5 py-1.5 rounded-md text-xs font-semibold transition-all ${
-                                            executionMode === "generate" 
-                                                ? "bg-white text-gray-800 shadow-xs" 
-                                                : "text-gray-500 hover:text-gray-700"
-                                        } disabled:opacity-50`}
+                                        className={`flex items-center justify-center gap-1 py-1.5 rounded-md text-[11px] font-semibold transition-all ${executionMode === "generate" ? "bg-white text-gray-800 shadow-xs" : "text-gray-500 hover:text-gray-700"} disabled:opacity-50`}
                                     >
-                                        <Sparkles className="h-3.5 w-3.5 text-yellow-600" /> AI Regenerate
+                                        <Sparkles className="h-3 w-3 text-yellow-600" /> AI Regen
                                     </button>
                                 </div>
                             </div>
-
-                            {/* Temporary Prompt/Instruction Override Textarea */}
-                            <div className="md:col-span-2 space-y-1.5">
-                                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                                    Custom Run Instructions (Merged with Global Settings)
-                                </span>
+                            <div className="sm:col-span-2 space-y-1">
+                                <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Custom Instructions</span>
                                 <textarea
-                                    placeholder="e.g. Make sure to click the profile dropdown before asserting, or wait 1s after clicks..."
+                                    placeholder="e.g. Always login before executing protected routes..."
                                     value={customPrompt}
                                     onChange={(e) => setCustomPrompt(e.target.value)}
                                     disabled={isExecuting || executionMode === "cache"}
-                                    rows={1.5}
-                                    className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs font-sans focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary disabled:opacity-50 disabled:bg-gray-100 shadow-xs resize-none"
+                                    rows={2}
+                                    className="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary disabled:opacity-50 disabled:bg-gray-100 resize-none"
                                 />
                             </div>
                         </div>
                     )}
                 </div>
 
-                {/* Main Dashboard Panel */}
-                <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-5 overflow-hidden">
-                    {/* Left: Test Cases Queue List */}
-                    <div className="md:col-span-1 border rounded-xl overflow-y-auto bg-gray-50/50 p-3 flex flex-col gap-2 shadow-xs">
-                        <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider px-2 mb-1">
-                            Execution Queue
-                        </h3>
-                        {testCases.map((tc, index) => {
-                            const res = results[tc.id];
-                            const isActive = selectedDetailId === tc.id;
-                            const isRunning = currentIdx === index && isExecuting;
+                {/* ── Mobile tab switcher ── */}
+                <div className="flex border-b md:hidden shrink-0">
+                    <button
+                        onClick={() => setMobileView("queue")}
+                        className={`flex-1 py-2 text-xs font-semibold transition-colors ${mobileView === "queue" ? "border-b-2 border-primary text-primary" : "text-gray-500"}`}
+                    >
+                        Queue ({testCases.length})
+                    </button>
+                    <button
+                        onClick={() => setMobileView("detail")}
+                        className={`flex-1 py-2 text-xs font-semibold transition-colors ${mobileView === "detail" ? "border-b-2 border-primary text-primary" : "text-gray-500"}`}
+                    >
+                        Console
+                    </button>
+                </div>
 
-                            return (
-                                <div
-                                    key={tc.id}
-                                    onClick={() => setSelectedDetailId(tc.id)}
-                                    className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                                        isActive
-                                            ? "bg-white border-primary shadow-sm ring-1 ring-primary/20"
-                                            : "bg-white border-gray-200 hover:border-gray-300 shadow-xs"
-                                    }`}
-                                >
-                                    <div className="flex justify-between items-start gap-2 mb-1">
-                                        <h4 className="font-semibold text-sm text-gray-800 line-clamp-1">
-                                            {tc.title}
-                                        </h4>
-                                        <ChevronRight className={`h-4 w-4 text-gray-400 transition-transform ${isActive ? "rotate-90 text-primary" : ""}`} />
+                {/* ── Main panel ── */}
+                <div className="flex-1 overflow-hidden flex">
+
+                    {/* Queue — hidden on mobile when detail is active */}
+                    <div className={`
+                        w-full md:w-64 lg:w-72 border-r bg-gray-50/50 flex flex-col overflow-hidden
+                        ${mobileView === "queue" ? "flex" : "hidden"} md:flex
+                    `}>
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider px-3 pt-3 pb-1 shrink-0">
+                            Execution Queue
+                        </p>
+                        <div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1.5">
+                            {testCases.map((tc, index) => {
+                                const res = results[tc.id];
+                                const isActive = selectedDetailId === tc.id;
+                                const isRunning = currentIdx === index && isExecuting;
+
+                                return (
+                                    <div
+                                        key={tc.id}
+                                        onClick={() => {
+                                            setSelectedDetailId(tc.id);
+                                            setMobileView("detail");
+                                        }}
+                                        className={`p-2.5 rounded-lg border cursor-pointer transition-all ${
+                                            isActive
+                                                ? "bg-white border-primary shadow-sm ring-1 ring-primary/20"
+                                                : "bg-white border-gray-200 hover:border-gray-300"
+                                        }`}
+                                    >
+                                        <div className="flex justify-between items-start gap-1 mb-0.5">
+                                            <h4 className="font-semibold text-xs text-gray-800 line-clamp-1 flex-1">{tc.title}</h4>
+                                            <ChevronRight className={`h-3.5 w-3.5 text-gray-400 shrink-0 transition-transform ${isActive ? "rotate-90 text-primary" : ""}`} />
+                                        </div>
+                                        <p className="text-[11px] text-gray-400 line-clamp-1 mb-2">{tc.description}</p>
+                                        <div className="flex justify-between items-center">
+                                            <Badge variant="outline" className="text-[10px] font-mono capitalize h-5">
+                                                {tc.type}
+                                            </Badge>
+                                            <StatusBadge status={res?.status || "idle"} isRunning={isRunning} />
+                                        </div>
                                     </div>
-                                    <p className="text-xs text-gray-400 line-clamp-1 mb-2.5">
-                                        {tc.description}
-                                    </p>
-                                    <div className="flex justify-between items-center">
-                                        <Badge variant="outline" className="text-[10px] font-mono capitalize">
-                                            {tc.type}
-                                        </Badge>
-                                        <StatusBadge status={res?.status || "idle"} isRunning={isRunning} />
-                                    </div>
-                                </div>
-                            );
-                        })}
+                                );
+                            })}
+                        </div>
                     </div>
 
-                    {/* Right: Code, Live Logs & Details Panel */}
-                    <div className="md:col-span-2 border rounded-xl flex flex-col bg-white overflow-hidden shadow-sm">
+                    {/* Detail panel */}
+                    <div className={`
+                        flex-1 flex flex-col bg-white overflow-hidden
+                        ${mobileView === "detail" ? "flex" : "hidden"} md:flex
+                    `}>
                         {currentSelectedTestCase ? (
-                            <div className="flex-1 flex flex-col overflow-hidden">
-                                {/* Header Info */}
-                                <div className="p-4 border-b bg-gray-50/50 flex justify-between items-start gap-4 shrink-0">
-                                    <div>
-                                        <h3 className="font-bold text-base text-gray-800">
+                            <>
+                                {/* Detail header */}
+                                <div className="px-3 py-2.5 sm:px-4 sm:py-3 border-b bg-gray-50/50 flex flex-wrap justify-between items-start gap-2 shrink-0">
+                                    <div className="min-w-0">
+                                        {/* Back button on mobile */}
+                                        <button
+                                            onClick={() => setMobileView("queue")}
+                                            className="md:hidden text-[10px] text-primary font-semibold mb-1 flex items-center gap-0.5"
+                                        >
+                                            ← Queue
+                                        </button>
+                                        <h3 className="font-bold text-sm text-gray-800 truncate max-w-[200px] xs:max-w-xs sm:max-w-none">
                                             {currentSelectedTestCase.title}
                                         </h3>
-                                        <p className="text-xs text-gray-500 mt-1">
+                                        <p className="text-[11px] text-gray-500 mt-0.5 line-clamp-2">
                                             Expected: {currentSelectedTestCase.expectedResult}
                                         </p>
                                     </div>
@@ -368,42 +368,40 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
                                             onClick={() => window.open(currentSelectedResult.sessionUrl, "_blank")}
                                             variant="outline"
                                             size="sm"
-                                            className="font-medium text-xs gap-1 border-primary/30 text-primary hover:bg-primary/5 shadow-xs shrink-0"
+                                            className="h-7 text-xs gap-1 border-primary/30 text-primary hover:bg-primary/5 shrink-0"
                                         >
-                                            <ExternalLink className="h-3.5 w-3.5" /> Watch Recording
+                                            <ExternalLink className="h-3 w-3" /> Recording
                                         </Button>
                                     )}
                                 </div>
 
-                                {/* Body split: Code Accordion + Terminal */}
-                                <div className="flex-1 flex flex-col p-4 gap-4 overflow-y-auto">
-                                    {/* Playwright Script Code Block */}
+                                {/* Code + logs */}
+                                <div className="flex-1 flex flex-col p-3 sm:p-4 gap-3 overflow-y-auto">
                                     {currentSelectedResult?.browserbaseScript && (
-                                        <div className="rounded-lg border overflow-hidden">
-                                            <div className="bg-gray-100 px-3.5 py-2 border-b flex items-center justify-between">
-                                                <span className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
-                                                    <Code className="h-3.5 w-3.5 text-primary" /> Generated Playwright Code
-                                                </span>
+                                        <div className="rounded-lg border overflow-hidden shrink-0">
+                                            <div className="bg-gray-100 px-3 py-1.5 border-b flex items-center gap-1.5">
+                                                <Code className="h-3 w-3 text-primary" />
+                                                <span className="text-[11px] font-semibold text-gray-600">Generated Playwright Script</span>
                                             </div>
-                                            <pre className="p-3 bg-gray-950 text-emerald-400 font-mono text-[11px] leading-relaxed overflow-x-auto max-h-36">
+                                            <pre className="p-3 bg-gray-950 text-emerald-400 font-mono text-[10px] sm:text-[11px] leading-relaxed overflow-x-auto max-h-32 sm:max-h-40">
                                                 {currentSelectedResult.browserbaseScript}
                                             </pre>
                                         </div>
                                     )}
 
-                                    {/* Terminal logs panel */}
-                                    <div className="flex-1 flex flex-col rounded-lg border overflow-hidden min-h-48">
-                                        <div className="bg-gray-950 text-gray-200 px-3.5 py-2.5 border-b border-gray-800 flex items-center justify-between shrink-0 font-mono">
-                                            <span className="text-xs font-semibold flex items-center gap-1.5 text-emerald-400">
-                                                <Terminal className="h-3.5 w-3.5" /> Console Terminal Output
+                                    {/* Terminal */}
+                                    <div className="flex-1 flex flex-col rounded-lg border overflow-hidden min-h-40">
+                                        <div className="bg-gray-950 px-3 py-2 border-b border-gray-800 flex items-center justify-between shrink-0">
+                                            <span className="text-[11px] font-semibold flex items-center gap-1.5 text-emerald-400 font-mono">
+                                                <Terminal className="h-3 w-3" /> Console Output
                                             </span>
-                                            <Badge variant="secondary" className="bg-gray-800 text-gray-300 border-none text-[10px] uppercase">
+                                            <Badge variant="secondary" className="bg-gray-800 text-gray-300 border-none text-[10px] uppercase h-5">
                                                 {currentSelectedResult?.status || "idle"}
                                             </Badge>
                                         </div>
-                                        <div className="flex-1 p-3 bg-gray-950 font-mono text-[11px] text-gray-300 overflow-y-auto flex flex-col gap-1.5 select-text">
+                                        <div className="flex-1 p-3 bg-gray-950 font-mono text-[10px] sm:text-[11px] text-gray-300 overflow-y-auto flex flex-col gap-1 select-text">
                                             {currentSelectedResult?.logs.map((log, lIdx) => (
-                                                <div key={lIdx} className="leading-relaxed whitespace-pre-wrap">
+                                                <div key={lIdx} className="leading-relaxed whitespace-pre-wrap break-all">
                                                     {log.startsWith("[SYSTEM]") ? (
                                                         <span className="text-blue-400">{log}</span>
                                                     ) : log.startsWith("[SYSTEM ERROR]") ? (
@@ -423,23 +421,28 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </>
                         ) : (
                             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-                                <Terminal className="h-12 w-12 text-gray-300 mb-3" />
-                                <h3 className="font-bold text-gray-700 text-lg">No Test Case Selected</h3>
-                                <p className="text-sm text-gray-400 mt-1 max-w-sm">
-                                    Choose any test case from the queue to inspect its console logs and code.
+                                <Terminal className="h-10 w-10 text-gray-300 mb-3" />
+                                <h3 className="font-bold text-gray-700">No Test Case Selected</h3>
+                                <p className="text-xs text-gray-400 mt-1 max-w-xs">
+                                    Choose a test from the queue to inspect its logs and code.
                                 </p>
                             </div>
                         )}
                     </div>
                 </div>
 
-                {/* Footer Controls */}
-                <div className="border-t pt-4 flex justify-end gap-3 shrink-0">
-                    <Button variant="outline" onClick={onClose} disabled={isExecuting} className="h-10 font-medium px-5">
-                        Close & Refresh Status
+                {/* ── Footer ── */}
+                <div className="border-t px-4 py-3 flex justify-end shrink-0">
+                    <Button
+                        variant="outline"
+                        onClick={onClose}
+                        disabled={isExecuting}
+                        className="h-9 text-xs font-medium px-4"
+                    >
+                        Close & Refresh
                     </Button>
                 </div>
             </DialogContent>
@@ -447,47 +450,38 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
     );
 }
 
-function StatusBadge({
-    status,
-    isRunning,
-}: {
-    status: RunResult["status"];
-    isRunning: boolean;
-}) {
+function StatusBadge({ status, isRunning }: { status: RunResult["status"]; isRunning: boolean }) {
     if (isRunning) {
         return (
-            <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 border-none flex gap-1 items-center animate-pulse">
-                <Loader2 className="h-3 w-3 animate-spin" /> Running
+            <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 border-none flex gap-1 items-center animate-pulse text-[10px] h-5">
+                <Loader2 className="h-2.5 w-2.5 animate-spin" /> Running
             </Badge>
         );
     }
-
     switch (status) {
         case "generating":
             return (
-                <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border-none flex gap-1 items-center">
-                    <Loader2 className="h-3 w-3 animate-spin" /> Generating...
+                <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border-none flex gap-1 items-center text-[10px] h-5">
+                    <Loader2 className="h-2.5 w-2.5 animate-spin" /> Generating
                 </Badge>
             );
         case "passed":
             return (
-                <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border-none flex gap-1 items-center">
-                    <CheckCircle2 className="h-3 w-3" /> Passed
+                <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border-none flex gap-1 items-center text-[10px] h-5">
+                    <CheckCircle2 className="h-2.5 w-2.5" /> Passed
                 </Badge>
             );
         case "failed":
             return (
-                <Badge className="bg-rose-100 text-rose-800 hover:bg-rose-100 border-none flex gap-1 items-center">
-                    <XCircle className="h-3 w-3" /> Failed
+                <Badge className="bg-rose-100 text-rose-800 hover:bg-rose-100 border-none flex gap-1 items-center text-[10px] h-5">
+                    <XCircle className="h-2.5 w-2.5" /> Failed
                 </Badge>
             );
-        case "idle":
         default:
             return (
-                <Badge variant="secondary" className="text-gray-600">
+                <Badge variant="secondary" className="text-gray-600 text-[10px] h-5">
                     Queued
                 </Badge>
             );
     }
 }
-

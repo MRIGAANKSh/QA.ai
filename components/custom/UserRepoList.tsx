@@ -54,12 +54,12 @@ export type TestCase = {
   repoOwner: string;
   targetRoute: string;
   status: string;
-
   browserbaseScript?: string;
   logs?: string[];
   sessionId?: string;
   sessionUrl?: string;
 };
+
 type Props = {
   repoList: UserRepo[];
   setReload: any;
@@ -83,566 +83,271 @@ function UserRepoList({ repoList, setReload }: Props) {
     failedTests: 0,
     passRate: 0,
   });
-
   const [loading, setLoadingState] = useState(false);
   const [testCaseLoading, setTestCaseLoading] = useState(false);
   const [testCases, setTestCases] = useState<TestCase[]>([]);
 
-
   const handleGenerateTestCases = async (repo: UserRepo) => {
     try {
       setLoadingState(true);
-
-      const payload = {
+      await axios.post("/api/generate-test-cases", {
         userId: userDetail?.id,
         repoId: repo?.repoId,
         repo: repo.name,
         owner: repo.owner,
         branch: repo.default_branch,
-      };
-
-      await axios.post("/api/generate-test-cases", payload);
-
+      });
     } catch (error: any) {
-      console.error(
-        "Generate Test Cases Error:",
-        error.response?.data || error
-      );
-
+      console.error("Generate Test Cases Error:", error.response?.data || error);
     } finally {
       setLoadingState(false);
     }
   };
 
-
   const GetTestCases = async (repoId: number) => {
     try {
-
       setTestCaseLoading(true);
       setTestCases([]);
-
-      const result = await axios.get(
-        `/api/test-cases?repoId=${repoId}`
-      );
-
+      const result = await axios.get(`/api/test-cases?repoId=${repoId}`);
       const userTestCases = result.data as TestCase[];
-
-      const passedTestCase =
-        userTestCases?.filter(
-          (t) => t.status === "passed"
-        ).length || 0;
-
-
-      const failedTestCase =
-        userTestCases?.filter(
-          (t) => t.status === "failed"
-        ).length || 0;
-
-
+      const passedTestCase = userTestCases?.filter((t) => t.status === "passed").length || 0;
+      const failedTestCase = userTestCases?.filter((t) => t.status === "failed").length || 0;
       const passedRate = userTestCases?.length
-        ? Math.round(
-          (passedTestCase / userTestCases.length) * 100
-        )
+        ? Math.round((passedTestCase / userTestCases.length) * 100)
         : 0;
-
-
       setStatusData({
         totalTests: result.data.length,
         passedTests: passedTestCase,
         failedTests: failedTestCase,
         passRate: passedRate,
       });
-
-
       setTestCases(result.data || []);
-
-
     } catch (error) {
-
       console.error(error);
       setTestCases([]);
-
     } finally {
-
       setTestCaseLoading(false);
-
     }
   };
 
-
-
-  // DELETE REPO FUNCTION
   const handleDeleteRepo = async () => {
-
     if (!deleteRepoId) return;
-
-
     try {
-
-      await axios.delete(
-        `/api/user-repo/${deleteRepoId}`
-      );
-
-
+      await axios.delete(`/api/user-repo/${deleteRepoId}`);
       toast.success("Repository deleted", {
-        description:
-          "Your repository has been removed successfully.",
+        description: "Your repository has been removed successfully.",
       });
-
-
       setReload((prev: boolean) => !prev);
-
-
     } catch (error: any) {
-
-      toast.error("Delete failed", {
-        description:
-          "Unable to delete repository.",
-      });
-
+      toast.error("Delete failed", { description: "Unable to delete repository." });
     } finally {
-
       setDeleteOpen(false);
       setDeleteRepoId(null);
-
     }
-
   };
 
-
   return (
-
-    <div className="space-y-5 mt-6 w-full">
-
+    <div className="w-full overflow-hidden">
       <Accordion
         type="single"
         collapsible
         onValueChange={(value) => {
-
           if (value) {
-
-            const repoId =
-              Number(value.split("-")[0]);
-
+            const repoId = Number(value.split("-")[0]);
             GetTestCases(repoId);
           }
-
         }}
-        className="border rounded-2xl bg-white shadow-sm hover:shadow-lg transition-all"
+        className="border rounded-xl bg-white shadow-sm divide-y divide-gray-100"
       >
-
-
-        {
-          repoList.map((repo, index) => (
-
-            <AccordionItem
-
-              key={`${repo.repoId}-${index}`}
-
-              value={`${repo.repoId}-${index}`}
-
-              className="border-none"
-
-            >
-
-
-              <AccordionTrigger className="px-3 sm:px-5 py-4 hover:no-underline">
-
-
-                <div className="flex items-center justify-between w-full gap-2">
-
-
-                  <div className="flex items-center gap-3">
-
-
-                    <Image
-
-                      src="/github-sign.png"
-
-                      alt="GitHub"
-
-                      width={36}
-
-                      height={36}
-
-                      className="rounded-lg shrink-0 sm:w-[42px] sm:h-[42px]"
-
-                    />
-
-
-                    <div className="text-left min-w-0">
-
-
-                      <h2 className="font-semibold text-sm sm:text-lg text-gray-800 truncate max-w-[140px] sm:max-w-[300px]">
-
-                        {repo.name}
-
-                      </h2>
-
-
-                      <p className="text-xs text-gray-500 truncate max-w-[140px] sm:max-w-[250px]">
-
-                        {repo.full_name}
-
-                      </p>
-
-
-                      <p className="text-xs text-gray-400">
-
-                        Branch: main
-
-                      </p>
-
-
-                    </div>
-
+        {repoList.map((repo, index) => (
+          <AccordionItem
+            key={`${repo.repoId}-${index}`}
+            value={`${repo.repoId}-${index}`}
+            className="border-none"
+          >
+            {/* ── Trigger ── */}
+            <AccordionTrigger className="px-3 py-3 hover:no-underline hover:bg-gray-50 transition-colors [&>svg]:shrink-0">
+              <div className="flex items-center justify-between w-full gap-2 min-w-0 pr-1">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Image
+                    src="/github-sign.png"
+                    alt="GitHub"
+                    width={30}
+                    height={30}
+                    className="rounded-md shrink-0"
+                  />
+                  <div className="text-left min-w-0">
+                    <p className="font-semibold text-sm text-gray-800 truncate max-w-[120px] xs:max-w-[170px] sm:max-w-[280px] md:max-w-[400px]">
+                      {repo.name}
+                    </p>
+                    <p className="text-[11px] text-gray-400 truncate max-w-[120px] xs:max-w-[170px] sm:max-w-[240px] hidden xs:block">
+                      {repo.full_name}
+                    </p>
                   </div>
-
-
-
-                  <span
-                    className={`text-xs px-2 sm:px-3 py-1 rounded-full font-medium ${repo.private
+                </div>
+                <span
+                  className={`shrink-0 text-[10px] sm:text-xs px-2 py-0.5 rounded-full font-medium ${
+                    repo.private
                       ? "bg-red-100 text-red-600"
                       : "bg-green-100 text-green-600"
-                      }`}
-                  >
+                  }`}
+                >
+                  {repo.private ? "Private" : "Public"}
+                </span>
+              </div>
+            </AccordionTrigger>
 
-                    {repo.private ? "Private" : "Public"}
+            {/* ── Expanded content ── */}
+            <AccordionContent className="px-2 sm:px-3 pb-3">
+              <div className="pt-3 space-y-3 w-full overflow-hidden">
 
-                  </span>
-
-
+                {/* Domain + actions */}
+                <div className="rounded-lg border bg-gray-50 p-2.5 sm:p-3 flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2 flex-1 min-w-0">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white shadow-sm">
+                      <Link2Icon className="h-3.5 w-3.5 text-green-600" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[10px] text-gray-400 leading-none mb-0.5">Target Domain</p>
+                      <p className="text-xs font-semibold text-gray-800 truncate max-w-[130px] xs:max-w-[180px] sm:max-w-xs">
+                        {repo?.targetDomain || "Not set"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <RepoSettings repo={repo} setReload={setReload} />
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="h-7 px-2 text-xs gap-1"
+                      onClick={() => {
+                        setDeleteRepoId(repo.id);
+                        setDeleteOpen(true);
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span className="hidden xs:inline">Delete</span>
+                    </Button>
+                  </div>
                 </div>
 
-
-              </AccordionTrigger>
-
-
-
-              <AccordionContent className="px-3 sm:px-5 pb-5">
-
-
-                <div className="pt-4 space-y-5">
-
-
-
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border bg-gray-50 p-4 shadow-sm">
-
-
-                    <div className="flex items-center gap-4 flex-1">
-
-
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white shadow">
-
-                        <Link2Icon className="h-5 w-5 text-green-600" />
-
-                      </div>
-
-
-                      <div>
-
-                        <h2 className="text-sm font-medium text-gray-500">
-
-                          Target Domain
-
-                        </h2>
-
-
-                        <span className="text-sm font-semibold">
-
-                          {repo?.targetDomain || "Not Provided"}
-
-                        </span>
-
-                      </div>
-
-
-                    </div>
-
-
-
-                    <div className="flex gap-2">
-
-
-                      <RepoSettings
-                        repo={repo}
-                        setReload={setReload}
-                      />
-
-
-
-                      <Button
-
-                        variant="destructive"
-
-                        size="sm"
-
-                        className="gap-2"
-
-                        onClick={() => {
-                          setDeleteRepoId(repo.id);
-                          setDeleteOpen(true);
-                        }}
-
-                      >
-
-                        <Trash2 className="h-4 w-4" />
-
-                        Delete
-
-                      </Button>
-
-
-                    </div>
-
-
-                  </div>
-
-
-
-
-
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-
-
-                    <StatusCard
-                      title="Total Tests"
-                      value={statusData.totalTests}
-                      icon={<ListChecks className="h-5 w-5 text-blue-600" />}
-                      bgColor="bg-blue-50"
-                    />
-
-
-                    <StatusCard
-                      title="Passed"
-                      value={statusData.passedTests}
-                      icon={<CheckCircle2 className="h-5 w-5 text-green-600" />}
-                      bgColor="bg-green-50"
-                    />
-
-
-                    <StatusCard
-                      title="Failed"
-                      value={statusData.failedTests}
-                      icon={<XCircle className="h-5 w-5 text-red-600" />}
-                      bgColor="bg-red-50"
-                    />
-
-
-                    <StatusCard
-                      title="Pass Rate"
-                      value={`${statusData.passRate}%`}
-                      icon={<TrendingUp className="h-5 w-5 text-purple-600" />}
-                      bgColor="bg-purple-50"
-                    />
-
-                  </div>
-
-
-
-
-
-                  {
-                    !testCaseLoading &&
-                    testCases.length > 0 &&
-
+                {/* Stats grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <StatusCard
+                    title="Total"
+                    value={statusData.totalTests}
+                    icon={<ListChecks className="h-4 w-4 text-blue-600" />}
+                    bgColor="bg-blue-50"
+                  />
+                  <StatusCard
+                    title="Passed"
+                    value={statusData.passedTests}
+                    icon={<CheckCircle2 className="h-4 w-4 text-green-600" />}
+                    bgColor="bg-green-50"
+                  />
+                  <StatusCard
+                    title="Failed"
+                    value={statusData.failedTests}
+                    icon={<XCircle className="h-4 w-4 text-red-600" />}
+                    bgColor="bg-red-50"
+                  />
+                  <StatusCard
+                    title="Pass Rate"
+                    value={`${statusData.passRate}%`}
+                    icon={<TrendingUp className="h-4 w-4 text-purple-600" />}
+                    bgColor="bg-purple-50"
+                  />
+                </div>
+
+                {/* Test case list — scroll container prevents overflow */}
+                {!testCaseLoading && testCases.length > 0 && (
+                  <div className="w-full overflow-x-auto">
                     <TestCaseList
-
                       testcaseList={testCases}
-
                       repository={repo}
-
                       onReload={(id) => GetTestCases(id)}
-
                     />
+                  </div>
+                )}
 
-                  }
-
-
-
-
-
-                  {
-                    testCaseLoading ? (
-
-                      <Loader2Icon className="animate-spin h-5 w-5" />
-
-                    ) :
-
-
-                      testCases.length === 0 && (
-
-                        <div className="border rounded-xl p-4 bg-gray-50 flex justify-between">
-
-
-                          <div>
-
-                            <h3 className="font-medium">
-
-                              {loading
-                                ? "Generating test cases..."
-                                : "Generate AI Test Cases"}
-
-                            </h3>
-
-
-                          </div>
-
-
-
-                          <Button
-
-                            disabled={loading}
-
-                            onClick={() => handleGenerateTestCases(repo)}
-
-                          >
-
-                            {
-                              loading ?
-
-                                <Loader2 className="animate-spin" />
-
-                                :
-
-                                <Sparkles />
-
-                            }
-
-                            Generate
-
-                          </Button>
-
-
-                        </div>
-
-                      )
-
-                  }
-
-
-
-
-                </div>
-
-
-              </AccordionContent>
-
-
-            </AccordionItem>
-
-          ))
-        }
-
-
+                {/* Loading / empty state */}
+                {testCaseLoading ? (
+                  <div className="flex justify-center py-4">
+                    <Loader2Icon className="animate-spin h-5 w-5 text-gray-400" />
+                  </div>
+                ) : (
+                  testCases.length === 0 && (
+                    <div className="border rounded-lg p-3 bg-gray-50 flex items-center justify-between gap-2">
+                      <p className="text-sm font-medium text-gray-700">
+                        {loading ? "Generating…" : "Generate AI Test Cases"}
+                      </p>
+                      <Button
+                        disabled={loading}
+                        size="sm"
+                        className="shrink-0 h-8 px-3 text-xs gap-1.5"
+                        onClick={() => handleGenerateTestCases(repo)}
+                      >
+                        {loading
+                          ? <Loader2 className="animate-spin h-3.5 w-3.5" />
+                          : <Sparkles className="h-3.5 w-3.5" />
+                        }
+                        Generate
+                      </Button>
+                    </div>
+                  )
+                )}
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
       </Accordion>
-      <AlertDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-      >
 
-        <AlertDialogContent>
-
+      {/* Delete confirm */}
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent className="w-[calc(100vw-32px)] max-w-sm rounded-xl">
           <AlertDialogHeader>
-
-            <AlertDialogTitle>
-              Delete Repository?
-            </AlertDialogTitle>
-
-
+            <AlertDialogTitle>Delete Repository?</AlertDialogTitle>
             <AlertDialogDescription>
-
-              Are you sure you want to delete this repository?
               This action cannot be undone.
-
             </AlertDialogDescription>
-
-
           </AlertDialogHeader>
-
-
-
-          <AlertDialogFooter>
-
-
-            <AlertDialogCancel>
-              Cancel
-            </AlertDialogCancel>
-
-
+          <AlertDialogFooter className="flex-col-reverse sm:flex-row gap-2">
+            <AlertDialogCancel className="mt-0">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteRepo}
               className="bg-red-600 hover:bg-red-700"
             >
-
               Delete
-
             </AlertDialogAction>
-
-
           </AlertDialogFooter>
-
-
         </AlertDialogContent>
-
-
       </AlertDialog>
-
-    </div >
-
+    </div>
   );
 }
 
-
-
 export default UserRepoList;
-
-
-
 
 function StatusCard({
   title,
   value,
   icon,
-  bgColor
+  bgColor,
 }: {
   title: string;
   value: string | number;
   icon: React.ReactNode;
   bgColor: string;
 }) {
-
-
   return (
-
-    <div className="border rounded-xl p-3 sm:p-4 flex items-center justify-between bg-white">
-
-      <div>
-
-        <p className="text-xs text-gray-500">
-
-          {title}
-
-        </p>
-
-        <h3 className="text-xl font-semibold">
-
-          {value}
-
-        </h3>
-
+    <div className="border rounded-lg p-2.5 flex items-center justify-between bg-white overflow-hidden">
+      <div className="min-w-0">
+        <p className="text-[10px] sm:text-xs text-gray-500 truncate">{title}</p>
+        <p className="text-base sm:text-lg font-semibold leading-tight">{value}</p>
       </div>
-
-
-      <div className={`h-10 w-10 rounded-full flex items-center justify-center ${bgColor}`}>
-
+      <div className={`h-8 w-8 rounded-full flex items-center justify-center shrink-0 ml-1 ${bgColor}`}>
         {icon}
-
       </div>
-
-
     </div>
-
-  )
-
+  );
 }
