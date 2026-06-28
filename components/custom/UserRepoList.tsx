@@ -54,8 +54,12 @@ export type TestCase = {
   repoOwner: string;
   targetRoute: string;
   status: string;
-};
 
+  browserbaseScript?: string;
+  logs?: string[];
+  sessionId?: string;
+  sessionUrl?: string;
+};
 type Props = {
   repoList: UserRepo[];
   setReload: any;

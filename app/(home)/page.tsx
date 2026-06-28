@@ -1,25 +1,11 @@
-import {
-  FAQ,
-  Featured,
-  FinancialFuture,
-  FinancialFreedom,
-  HeroSection,
-  IntroSection,
-  JoinSection,
-  OffersSection,
-} from '@/components';
+import React from 'react'
 
-export default function Home() {
+function page() {
   return (
-    <main>
-      <HeroSection />
-      <Featured />
-      <OffersSection />
-      <FinancialFreedom />
-      <FinancialFuture />
-      <IntroSection />
-      <JoinSection />
-      <FAQ />
-    </main>
-  );
+    <div>
+      
+    </div>
+  )
 }
+
+export default page

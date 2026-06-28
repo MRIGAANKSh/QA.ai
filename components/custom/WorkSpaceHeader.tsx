@@ -46,7 +46,7 @@ function WorkSpaceHeader() {
         </nav>
 
         {/* User */}
-        <UserButton afterSignOutUrl="/" />
+        <UserButton  />
       </div>
     </header>
   );
