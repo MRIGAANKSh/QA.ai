@@ -218,7 +218,7 @@ export default function TestExecutionModal({ isOpen, onClose, testCases, reposit
                                 {showOptions ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                             </Button>
                             {!isExecuting ? (
-                                <Button
+                                <Button 
                                     onClick={startExecution}
                                     className="h-9 bg-primary hover:bg-primary/95 text-white font-medium px-4 gap-1.5 text-xs"
                                 >
