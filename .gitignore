@@ -9,11 +9,10 @@ env
 
 .env/
 
-.env*
 
 node_modules/
 
 
 .next
 node_modules
-.env
+config.bat
