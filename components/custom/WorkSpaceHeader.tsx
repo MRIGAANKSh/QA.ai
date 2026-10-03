@@ -37,7 +37,7 @@ function WorkSpaceHeader() {
 
             <li className="">
               <Link
-                href="/support"
+                href="/Support"
                 className="transition-colors hover:text-green-600"
               >
                 Support
